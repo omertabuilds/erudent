@@ -14,8 +14,8 @@ Only Eliam writes migrations for now. The rules that matter:
 
 ## How the game database works
 
-The browser can read **profiles** and nothing else. Everything else goes through
-functions (RPCs) in `migrations/20261105000000_core.sql`. Wrappers for each live in
+The browser can read **profiles**, plus the signed-in player's **own sprint runs and
+answers**, and nothing else. Everything else goes through functions (RPCs) in `migrations/20261105000000_core.sql`. Wrappers for each live in
 `src/lib/erudent.ts`.
 
 | Function | Who | What it does |
@@ -62,6 +62,13 @@ username, and is off while you're in a live duel. Auto tier: 2 right in a row mo
 a miss or skip moves down. Questions you've never seen come first, then the ones you practiced
 longest ago. Every answer revealed in practice goes into `seen_questions`, so ranked steers
 away from it. `practice_state` and `practice_attempts` are unreadable from the browser.
+
+**Sprint:** `sprint_runs` has one row per run, `sprint_answers` one per answered problem. A
+signed-in player can read their own runs and the answers in them, never anyone else's; signed
+out reads nothing. The owner sees the whole row, including `reject_reason`, `client_meta` and
+`keylog`, so don't store anything there they shouldn't see. The browser can't insert, update or
+delete, even on its own rows. Only server code writes, with `service_role`, which bypasses row
+level security. Deleting a profile deletes its runs; deleting a run deletes its answers.
 
 ## Applying migrations
 

@@ -1,9 +1,11 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import type { SprintSettings } from "@/lib/sprint";
 import { USERNAME_MESSAGES, type UsernameProblem } from "@/lib/username";
 
 /**
  * Typed wrappers for every database function the app calls.
- * The browser never reads game tables directly: answers stay on the server.
+ * The browser never reads duel or practice tables directly: answers stay on the server.
+ * Signed-in players may read their own sprint rows (sprint_runs, sprint_answers), never write them.
  */
 
 export type Slot = "A" | "B" | "C";
@@ -176,6 +178,46 @@ export type PracticeStats = {
   min_tier: number;
   max_tier: number;
   by_tier: { tier: number; attempted: number; correct: number }[];
+};
+
+/** Which settings a sprint run used (sprint_runs.preset). */
+export const SPRINT_PRESETS = ["zetamac", "custom"] as const;
+export type SprintPreset = (typeof SPRINT_PRESETS)[number];
+
+/** Review state of a sprint run (sprint_runs.status). */
+export const SPRINT_RUN_STATUSES = ["pending", "verified", "rejected"] as const;
+export type SprintRunStatus = (typeof SPRINT_RUN_STATUSES)[number];
+
+/** What the browser reported about a run. The column defaults to {}, so every key may be missing. */
+export type SprintClientMeta = { tab_switches?: number; paste_attempts?: number; user_agent?: string };
+
+/** One key press in a run's keylog. */
+export type SprintKey = { t_ms: number; key: string };
+
+/** A row of sprint_runs. In the browser, only its owner can read it; only server code writes it. */
+export type SprintRun = {
+  id: string;
+  user_id: string;
+  seed: string;
+  settings: SprintSettings;
+  preset: SprintPreset;
+  score: number;
+  duration_sec: number;
+  started_at: string;
+  submitted_at: string | null; // null until submitted
+  status: SprintRunStatus;
+  reject_reason: string | null;
+  client_meta: SprintClientMeta;
+  keylog: SprintKey[];
+};
+
+/** A row of sprint_answers. Readable by the owner of its run. */
+export type SprintAnswer = {
+  run_id: string;
+  problem_index: number;
+  typed_value: string | null;
+  correct: boolean;
+  t_ms: number;
 };
 
 async function call<T>(sb: SupabaseClient, fn: string, args?: Record<string, unknown>): Promise<T> {
