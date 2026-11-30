@@ -1,0 +1,172 @@
+/**
+ * Sprint: replays a keylog against its seed and returns the score plus verified/rejected. Pure: no
+ * clock, randomness, DOM or Node-only APIs, so it also runs in a Supabase Edge Function. seed and
+ * settings come from the server; keylog and clientMeta are untrusted. A client score is never read.
+ *
+ * How someone could still cheat
+ *
+ *   - A bot or solver that types at a human-plausible speed.
+ *   - Fabricating a keylog after seeing the problems: the client can generate them from the seed, and
+ *     timestamps are client-reported. The follow-up's server-side start/end times limit this.
+ *   - Forging clientMeta: tab switches, paste attempts and user agent are all self-reported.
+ *   - Outside help: a calculator, a second device or another person.
+ *   - Pacing just above the timing thresholds.
+ *   - Short runs: under MIN_ANSWERS_FOR_PACE correct answers, the pace rule is skipped.
+ */
+
+import { generateSprintProblems, validateSprintSettings, type SprintSettings } from "./sprint";
+
+/** Nobody can read, solve and type a long answer faster than a bare reaction time. */
+export const MIN_LONG_ANSWER_MS = 150;
+/** Short answers can be quick now and then, but not typically faster than this over a whole run. */
+export const MIN_MEDIAN_SOLVE_MS = 250;
+/** Fewer answers than this make the median too noisy to judge. */
+export const MIN_ANSWERS_FOR_PACE = 10;
+/** Late keys still in flight when the timer ends are tolerated, but never scored. */
+export const SUBMIT_GRACE_MS = 10_000;
+/** This many or more rejects: matches the duel rule, and one or two switches can be accidental. */
+export const TAB_SWITCH_LIMIT = 3;
+/** Over 8 keys a second for the longest (600s) run, so honest runs fit and the work stays bounded. */
+export const MAX_KEYLOG_EVENTS = 5000;
+/** Shorter answers can be hit by a lucky or anticipated key, so only these get the per-answer rule. */
+export const LONG_ANSWER_DIGITS = 3;
+/** Real user agents fit in this; anything longer is junk we don't want to store. */
+export const MAX_USER_AGENT_CHARS = 256;
+
+/** t is milliseconds since the run started; k is one digit "0" to "9", or "Backspace". */
+export type SprintKeyEvent = { t: number; k: string };
+export type SprintClientMeta = { tabSwitches: number; pasteAttempts: number; userAgent: string };
+
+export type SprintRejectReason =
+  | "keylog_too_large"
+  | "timestamp_out_of_range"
+  | "timestamps_not_monotonic"
+  | "paste_attempt"
+  | "tab_switches"
+  | "superhuman_answer"
+  | "superhuman_pace";
+
+export type SprintVerifyResult =
+  | { status: "verified"; score: number }
+  | { status: "rejected"; score: number; reason: SprintRejectReason };
+
+/** The keylog or clientMeta is malformed: a bad request, not a rejected run. */
+export class SprintShapeError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "SprintShapeError";
+  }
+}
+
+const isRecord = (v: unknown): v is Record<string, unknown> =>
+  typeof v === "object" && v !== null && !Array.isArray(v);
+
+const isInteger = (v: unknown): v is number => typeof v === "number" && Number.isInteger(v);
+
+const rejected = (reason: SprintRejectReason, score: number): SprintVerifyResult => ({
+  status: "rejected",
+  score,
+  reason,
+});
+
+function validateClientMeta(raw: unknown): SprintClientMeta {
+  if (!isRecord(raw)) throw new SprintShapeError("Sprint clientMeta must be an object");
+  const { tabSwitches, pasteAttempts, userAgent } = raw;
+  if (!isInteger(tabSwitches) || tabSwitches < 0) {
+    throw new SprintShapeError("Sprint clientMeta: tabSwitches must be a whole number, 0 or more");
+  }
+  if (!isInteger(pasteAttempts) || pasteAttempts < 0) {
+    throw new SprintShapeError("Sprint clientMeta: pasteAttempts must be a whole number, 0 or more");
+  }
+  if (typeof userAgent !== "string" || userAgent.length > MAX_USER_AGENT_CHARS) {
+    throw new SprintShapeError(`Sprint clientMeta: userAgent must be text up to ${MAX_USER_AGENT_CHARS} characters`);
+  }
+  return { tabSwitches, pasteAttempts, userAgent };
+}
+
+/** An index loop, because array methods skip the holes in a sparse array. */
+function validateEvents(raw: readonly unknown[]): SprintKeyEvent[] {
+  const out: SprintKeyEvent[] = [];
+  for (let i = 0; i < raw.length; i++) {
+    const event = raw[i];
+    if (!isRecord(event)) throw new SprintShapeError(`Sprint keylog: event ${i} must be an object`);
+    const { t, k } = event;
+    if (!isInteger(t)) throw new SprintShapeError(`Sprint keylog: event ${i} t must be a whole number`);
+    if (typeof k !== "string" || !(k === "Backspace" || /^[0-9]$/.test(k))) {
+      throw new SprintShapeError(`Sprint keylog: event ${i} k must be one digit or "Backspace"`);
+    }
+    out.push({ t, k });
+  }
+  return out;
+}
+
+/** The first offending event wins; range is checked before order. */
+function checkTimestamps(events: readonly SprintKeyEvent[], durationMs: number): SprintRejectReason | null {
+  let previous = 0;
+  for (const { t } of events) {
+    if (t < 0 || t > durationMs + SUBMIT_GRACE_MS) return "timestamp_out_of_range";
+    if (t < previous) return "timestamps_not_monotonic";
+    previous = t;
+  }
+  return null;
+}
+
+type Solve = { digits: number; ms: number };
+
+/** One entry per correct answer. Keys at or after the end of the run are ignored. */
+function replay(seed: string, settings: SprintSettings, events: readonly SprintKeyEvent[]): Solve[] {
+  const durationMs = settings.durationSec * 1000;
+  // Each answer needs at least one key, so there can't be more answers than events.
+  const problems = generateSprintProblems(seed, events.length, settings);
+  const solves: Solve[] = [];
+  let buffer = "";
+  let solvedAt = 0;
+  for (const { t, k } of events) {
+    if (t >= durationMs) break; // timestamps are already known to be in order
+    buffer = k === "Backspace" ? buffer.slice(0, -1) : buffer + k;
+    const answer = String(problems[solves.length].answer);
+    if (buffer !== answer) continue;
+    solves.push({ digits: answer.length, ms: t - solvedAt });
+    solvedAt = t;
+    buffer = "";
+  }
+  return solves;
+}
+
+function median(values: readonly number[]): number {
+  const sorted = [...values].sort((a, b) => a - b);
+  const mid = Math.floor(sorted.length / 2);
+  return sorted.length % 2 === 1 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+}
+
+/**
+ * Throws SprintShapeError for a malformed keylog or clientMeta, and a plain Error for bad settings (a
+ * server bug). Rejections are returned, never thrown.
+ */
+export function verifySprintRun(input: {
+  seed: string;
+  settings: SprintSettings;
+  keylog: unknown;
+  clientMeta: unknown;
+}): SprintVerifyResult {
+  const settings = validateSprintSettings(input.settings);
+  const meta = validateClientMeta(input.clientMeta);
+  if (!Array.isArray(input.keylog)) throw new SprintShapeError("Sprint keylog must be an array");
+  if (input.keylog.length > MAX_KEYLOG_EVENTS) return rejected("keylog_too_large", 0);
+  const events = validateEvents(input.keylog);
+
+  const badTimestamp = checkTimestamps(events, settings.durationSec * 1000);
+  if (badTimestamp) return rejected(badTimestamp, 0);
+
+  const solves = replay(input.seed, settings, events);
+  const score = solves.length;
+  if (meta.pasteAttempts > 0) return rejected("paste_attempt", score);
+  if (meta.tabSwitches >= TAB_SWITCH_LIMIT) return rejected("tab_switches", score);
+  if (solves.some((s) => s.digits >= LONG_ANSWER_DIGITS && s.ms < MIN_LONG_ANSWER_MS)) {
+    return rejected("superhuman_answer", score);
+  }
+  if (score >= MIN_ANSWERS_FOR_PACE && median(solves.map((s) => s.ms)) < MIN_MEDIAN_SOLVE_MS) {
+    return rejected("superhuman_pace", score);
+  }
+  return { status: "verified", score };
+}
