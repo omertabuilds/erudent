@@ -8,5 +8,7 @@ export default defineConfig({
     environment: "node",
     testTimeout: 60_000,
     hookTimeout: 60_000,
+    // parallel PGlite databases in tests/db can exhaust memory
+    maxWorkers: 2,
   },
 });
