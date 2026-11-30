@@ -1,0 +1,60 @@
+import { beforeEach, describe, expect, test } from "vitest";
+import { asUser, createDb, makeUser, type Db } from "./harness";
+
+// Sprint storage rules that come from keys: runs go with their player, one answer per problem.
+
+let db: Db;
+
+beforeEach(async () => {
+  db = await createDb();
+});
+
+async function addRun(uid: string) {
+  const r = await db.query<{ id: string }>(
+    `insert into sprint_runs (user_id, seed, settings, preset, duration_sec)
+     values ($1, 'seed', '{"durationSec":120,"ops":{}}'::jsonb, 'zetamac', 120) returning id`,
+    [uid],
+  );
+  return r.rows[0].id;
+}
+
+const addAnswer = (run: string, index: number, value = "42") =>
+  db.query(
+    `insert into sprint_answers (run_id, problem_index, typed_value, correct, t_ms) values ($1, $2, $3, true, 900)`,
+    [run, index, value],
+  );
+
+describe("sprint runs", () => {
+  test("deleting a profile removes its runs and answers, and nobody else's", async () => {
+    const a = await makeUser(db, "alice");
+    const b = await makeUser(db, "bob");
+    await addAnswer(await addRun(a), 0);
+    const runB = await addRun(b);
+    await addAnswer(runB, 0);
+
+    await db.query(`delete from profiles where id = $1`, [a]);
+
+    expect((await db.query(`select id from sprint_runs`)).rows).toEqual([{ id: runB }]);
+    expect((await db.query(`select run_id from sprint_answers`)).rows).toEqual([{ run_id: runB }]);
+  });
+
+  test("a second answer to the same problem is rejected, the first one stays", async () => {
+    const a = await makeUser(db, "alice");
+    const run = await addRun(a);
+    await addAnswer(run, 0, "42");
+    await expect(addAnswer(run, 0, "43")).rejects.toThrow(/duplicate key/);
+    await addAnswer(run, 1); // another problem, same run
+    await addAnswer(await addRun(a), 0); // same problem, another run
+
+    const rows = await asUser(
+      db,
+      a,
+      `select problem_index, typed_value from public.sprint_answers where run_id = $1 order by 1`,
+      [run],
+    );
+    expect(rows).toEqual([
+      { problem_index: 0, typed_value: "42" },
+      { problem_index: 1, typed_value: "42" },
+    ]);
+  });
+});
