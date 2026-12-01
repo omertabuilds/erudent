@@ -48,6 +48,7 @@ answers**, and nothing else. Everything else goes through functions (RPCs) in `m
 | `sprint_pace(preset, against, settings)` | signed in | Your own Sprint pace: correct answers at each second, as an array. Against your best run (`pb`, zetamac only) or last 10 (`avg10`). Null if there's no verified run with those settings. |
 | `sprint_start(user, seed, settings, preset, duration_sec)` | server only | Opens a pending Sprint run and expires the player's older pending ones. Returns `{id, started_at}`. Errors: `no_profile`, `rate_limited` (60 starts an hour). |
 | `sprint_finish(user, run, status, score, reason, keylog, client_meta, answers)` | server only | Closes the player's pending run as `verified` or `rejected` and saves its answers, all or nothing. Returns `{is_pb}`. Errors: `invalid_status`, `invalid_answers`, `run_not_found`, `run_not_pending`. |
+| `get_sprint_runs(cursor)` | signed in | Your own Sprint runs that have ended (verified, rejected, expired), newest first by `ended_at`, 20 per page. The cursor is opaque; null = no more. A bad one raises `invalid_cursor`. |
 
 **Usernames:** 3–20 of a–z A–Z 0–9 _ . -, starting with a letter or digit, never two
 symbols in a row. Shown as typed, unique ignoring case. Reserved names and the wordlist
