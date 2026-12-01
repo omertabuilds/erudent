@@ -227,6 +227,16 @@ export type SprintAnswer = {
   display: string | null; // the problem as shown
 };
 
+/** Your stats over your verified sprint runs. Dates are when a run ended. */
+export type SprintStatsResult = {
+  pb: { score: number; runId: string; date: string | null } | null; // zetamac only
+  last10Avg: number | null;
+  totalRuns: number;
+  trend: { date: string | null; score: number }[]; // last 50 runs, oldest first
+  perOp: Record<SprintOp, { count: number; avgMs: number | null }>; // correct answers, all runs
+  slowest: { display: string; ms: number }[]; // up to 5 correct answers from the last 10 runs, longest first
+};
+
 async function call<T>(sb: SupabaseClient, fn: string, args?: Record<string, unknown>): Promise<T> {
   const { data, error } = await sb.rpc(fn, args);
   if (error) throw new Error(error.message);
@@ -330,6 +340,9 @@ export const api = {
     against: SprintPaceAgainst,
     settings: SprintSettings | null = null,
   ) => call<number[] | null>(sb, "sprint_pace", { p_preset: preset, p_against: against, p_settings: settings }),
+  /** Signed in. Your own Sprint stats for one preset; null means all runs. */
+  sprintStats: (sb: SupabaseClient, preset: SprintPreset | null = null) =>
+    call<SprintStatsResult>(sb, "sprint_stats", { p_preset: preset }),
   /** Signed in. Only questions you've answered or skipped in practice. */
   reportPracticeQuestion: (sb: SupabaseClient, questionId: string, reason: string) =>
     call<void>(sb, "report_practice_question", { p_question: questionId, p_reason: reason }),
@@ -372,6 +385,7 @@ export function friendlyError(e: unknown): string {
     tagline_length: "Keep the tagline to 60 characters.",
     invalid_banner: "Pick one of the four banners.",
     invalid_accent: "Pick one of the accents.",
+    invalid_preset: "Pick Zetamac or custom.",
     // Profile pictures. avatar_* codes come from the browser (lib/avatar.ts) or set_avatar;
     // the rest are Storage's own messages.
     avatar_too_big: "That picture is over 2 MB. Pick a smaller one.",
