@@ -5,6 +5,7 @@ import { SiteHeaderView } from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import LobbyBanner from "@/components/LobbyBanner";
 import Lobby from "@/components/Lobby";
+import SprintLobby from "@/components/SprintLobby";
 import MasteryMap from "@/components/MasteryMap";
 
 export const dynamic = "force-dynamic";
@@ -62,6 +63,8 @@ export default async function PlayPage() {
               </div>
               <RatingCard recent={recent} elo={profile.elo} />
             </div>
+
+            <SprintLobby />
 
             <MasteryMap rows={mastery} />
           </div>
