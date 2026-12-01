@@ -171,6 +171,6 @@ describe("sprint storage", () => {
   test("the app's types list the same presets and statuses", () => {
     const mod = erudent as unknown as Record<string, unknown>;
     expect(mod.SPRINT_PRESETS).toEqual(["zetamac", "custom"]);
-    expect(mod.SPRINT_RUN_STATUSES).toEqual(["pending", "verified", "rejected"]);
+    expect(mod.SPRINT_RUN_STATUSES).toEqual(["pending", "verified", "rejected", "expired"]);
   });
 });
