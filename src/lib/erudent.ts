@@ -1,5 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import type { SprintSettings } from "@/lib/sprint";
+import type { SprintOp, SprintSettings } from "@/lib/sprint";
 import { USERNAME_MESSAGES, type UsernameProblem } from "@/lib/username";
 
 /**
@@ -185,7 +185,7 @@ export const SPRINT_PRESETS = ["zetamac", "custom"] as const;
 export type SprintPreset = (typeof SPRINT_PRESETS)[number];
 
 /** Review state of a sprint run (sprint_runs.status). */
-export const SPRINT_RUN_STATUSES = ["pending", "verified", "rejected"] as const;
+export const SPRINT_RUN_STATUSES = ["pending", "verified", "rejected", "expired"] as const;
 export type SprintRunStatus = (typeof SPRINT_RUN_STATUSES)[number];
 
 /** What the browser reported about a run. The column defaults to {}, so every key may be missing. */
@@ -205,6 +205,7 @@ export type SprintRun = {
   duration_sec: number;
   started_at: string;
   submitted_at: string | null; // null until submitted
+  ended_at: string | null; // when it left pending; null while pending
   status: SprintRunStatus;
   reject_reason: string | null;
   client_meta: SprintClientMeta;
@@ -218,6 +219,8 @@ export type SprintAnswer = {
   typed_value: string | null;
   correct: boolean;
   t_ms: number;
+  op: SprintOp | null; // the problem's operation
+  display: string | null; // the problem as shown
 };
 
 async function call<T>(sb: SupabaseClient, fn: string, args?: Record<string, unknown>): Promise<T> {

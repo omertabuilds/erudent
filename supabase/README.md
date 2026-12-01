@@ -69,6 +69,10 @@ out reads nothing. The owner sees the whole row, including `reject_reason`, `cli
 `keylog`, so don't store anything there they shouldn't see. The browser can't insert, update or
 delete, even on its own rows. Only server code writes, with `service_role`, which bypasses row
 level security. Deleting a profile deletes its runs; deleting a run deletes its answers.
+A run's `status` is `pending`, `verified`, `rejected` or `expired`. `ended_at` is set by whichever
+server code moves the run out of `pending`, and is null while it's pending. Each answer can carry
+the problem's operation in `op` (`add`, `sub`, `mul` or `div`) and its shown text in `display`;
+both can be null.
 
 ## Applying migrations
 
