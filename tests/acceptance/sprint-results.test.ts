@@ -186,7 +186,7 @@ describe("stats client", () => {
 
   test("reads pb and last10Avg only", async () => {
     const stats = sprintStats();
-    expect(await stats(fake({ data: { pb: 40, last10Avg: 35.5, extra: 1 }, error: null }), "zetamac")).toEqual({
+    expect(await stats(fake({ data: { pb: { score: 40, runId: "r1", date: "2026-11-30T08:00:00+00:00" }, last10Avg: 35.5, extra: 1 }, error: null }), "zetamac")).toEqual({
       pb: 40,
       last10Avg: 35.5,
     });
