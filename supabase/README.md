@@ -46,6 +46,8 @@ answers**, and nothing else. Everything else goes through functions (RPCs) in `m
 | `practice_stats()` | signed in | Attempted, correct, streak, best streak, per tier, and your saved tier setting. |
 | `report_practice_question(question, reason)` | signed in | Only for questions you've attempted in practice. Saved to `reports` with no match. |
 | `sprint_pace(preset, against, settings)` | signed in | Your own Sprint pace: correct answers at each second, as an array. Against your best run (`pb`, zetamac only) or last 10 (`avg10`). Null if there's no verified run with those settings. |
+| `sprint_start(user, seed, settings, preset, duration_sec)` | server only | Opens a pending Sprint run and expires the player's older pending ones. Returns `{id, started_at}`. Errors: `no_profile`, `rate_limited` (60 starts an hour). |
+| `sprint_finish(user, run, status, score, reason, keylog, client_meta, answers)` | server only | Closes the player's pending run as `verified` or `rejected` and saves its answers, all or nothing. Returns `{is_pb}`. Errors: `invalid_status`, `invalid_answers`, `run_not_found`, `run_not_pending`. |
 | `get_sprint_runs(cursor)` | signed in | Your own Sprint runs that have ended (verified, rejected, expired), newest first by `ended_at`, 20 per page. The cursor is opaque; null = no more. A bad one raises `invalid_cursor`. |
 
 **Usernames:** 3–20 of a–z A–Z 0–9 _ . -, starting with a letter or digit, never two
@@ -75,6 +77,11 @@ A run's `status` is `pending`, `verified`, `rejected` or `expired`. `ended_at` i
 server code moves the run out of `pending`, and is null while it's pending. Each answer can carry
 the problem's operation in `op` (`add`, `sub`, `mul` or `div`) and its shown text in `display`;
 both can be null.
+A run starts with `sprint_start`: a player has one pending run, so older pending ones become
+`expired`, and they get 60 starts an hour, whatever became of the runs. It finishes with
+`sprint_finish`, once, as `verified` or `rejected`; one bad answer and nothing is saved. `is_pb` is
+true when a verified zetamac run scores above 0 and above all the player's earlier verified zetamac
+runs. Both trust the `user` they're given, so the server must check who is calling first.
 
 ## Applying migrations
 
