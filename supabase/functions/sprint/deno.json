@@ -1,0 +1,9 @@
+{
+  "imports": {
+    "@/lib/": "../../../src/lib/",
+    "@/lib/sprint": "../../../src/lib/sprint.ts",
+    "@/lib/sprint-verify": "../../../src/lib/sprint-verify.ts",
+    "../../../src/lib/sprint": "../../../src/lib/sprint.ts",
+    "@supabase/supabase-js": "npm:@supabase/supabase-js@2.119.0"
+  }
+}
