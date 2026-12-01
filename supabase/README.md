@@ -46,6 +46,7 @@ answers**, and nothing else. Everything else goes through functions (RPCs) in `m
 | `practice_stats()` | signed in | Attempted, correct, streak, best streak, per tier, and your saved tier setting. |
 | `report_practice_question(question, reason)` | signed in | Only for questions you've attempted in practice. Saved to `reports` with no match. |
 | `sprint_pace(preset, against, settings)` | signed in | Your own Sprint pace: correct answers at each second, as an array. Against your best run (`pb`, zetamac only) or last 10 (`avg10`). Null if there's no verified run with those settings. |
+| `get_sprint_runs(cursor)` | signed in | Your own Sprint runs that have ended (verified, rejected, expired), newest first by `ended_at`, 20 per page. The cursor is opaque; null = no more. A bad one raises `invalid_cursor`. |
 
 **Usernames:** 3–20 of a–z A–Z 0–9 _ . -, starting with a letter or digit, never two
 symbols in a row. Shown as typed, unique ignoring case. Reserved names and the wordlist
