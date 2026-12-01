@@ -96,10 +96,10 @@ const statOf = (v: unknown) => (typeof v === "number" && Number.isFinite(v) && v
 export async function sprintStats(sb: SupabaseClient, preset: SprintPreset): Promise<SprintStats | null> {
   if (preset !== "zetamac") return null;
   try {
-    const { data, error } = await sb.rpc("sprint_stats");
+    const { data, error } = await sb.rpc("sprint_stats", { p_preset: "zetamac" });
     if (error || typeof data !== "object" || data === null || Array.isArray(data)) return null;
     const { pb, last10Avg } = record(data);
-    return { pb: statOf(pb), last10Avg: statOf(last10Avg) };
+    return { pb: statOf(record(pb).score), last10Avg: statOf(last10Avg) };
   } catch {
     return null;
   }

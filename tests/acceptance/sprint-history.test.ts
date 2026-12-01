@@ -134,7 +134,7 @@ describe("stats client", () => {
       total: null,
     });
     const old = clientModule.sprintStats as unknown as (sb: unknown, preset: string) => Promise<unknown>;
-    expect(await old(fake({ data, error: null }), "zetamac")).toEqual({ pb: 40, last10Avg: 35.5 });
+    expect(await old(fake({ data: { ...data, pb: { score: 40, runId: "r1", date: "2026-11-30T08:00:00+00:00" } }, error: null }), "zetamac")).toEqual({ pb: 40, last10Avg: 35.5 });
     expect(await old(fake({ data, error: null }), "custom")).toBeNull();
   });
 
