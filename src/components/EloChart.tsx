@@ -11,9 +11,28 @@ const day = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", t
 /**
  * Elo across the duels the backend returns, oldest to newest, one step per duel.
  * `next` draws a dashed line at the next rank's cutoff, in that rank's color.
+ * The optional props relabel it for another series. `count` is for a series with one point per
+ * game: an Elo series has one extra starting point.
  */
-export default function EloChart({ points, next }: { points: EloPoint[]; next: { tier: number; name: string; elo: number } | null }) {
-  const duels = points.length - 1;
+export default function EloChart({
+  points,
+  next,
+  title = "Elo",
+  unit = ["rated duel", "rated duels"],
+  count = points.length - 1,
+  aria,
+  empty = "The Elo line starts after the first rated duel.",
+}: {
+  points: EloPoint[];
+  next: { tier: number; name: string; elo: number } | null;
+  title?: string;
+  unit?: [singular: string, plural: string];
+  count?: number;
+  aria?: string;
+  empty?: string;
+}) {
+  const steps = points.length - 1;
+  const units = count === 1 ? unit[0] : unit[1];
   const values = points.map((p) => p.elo);
   const high = Math.max(...values);
 
@@ -21,9 +40,9 @@ export default function EloChart({ points, next }: { points: EloPoint[]; next: {
     return (
       <section aria-labelledby="elo-title" className="rounded-(--radius-lg) border border-line p-5">
         <h2 id="elo-title" className={mono}>
-          Elo
+          {title}
         </h2>
-        <p className="mt-4 text-[14px] text-text-muted">The Elo line starts after the first rated duel.</p>
+        <p className="mt-4 text-[14px] text-text-muted">{empty}</p>
       </section>
     );
   }
@@ -33,7 +52,7 @@ export default function EloChart({ points, next }: { points: EloPoint[]; next: {
   const span = Math.max(hi - lo, 40); // a flat run still gets some height
   const mid = (hi + lo) / 2;
   const y = (elo: number) => PAD + (1 - (elo - (mid - span / 2)) / span) * (H - 2 * PAD);
-  const x = (i: number) => (i / duels) * W;
+  const x = (i: number) => (i / steps) * W;
   const line = points.map((p, i) => `${x(i).toFixed(1)},${y(p.elo).toFixed(1)}`).join(" ");
   const first = values[0];
   const last = values[values.length - 1];
@@ -42,7 +61,7 @@ export default function EloChart({ points, next }: { points: EloPoint[]; next: {
     <section aria-labelledby="elo-title" className="rounded-(--radius-lg) border border-line p-5">
       <div className={`flex items-baseline justify-between ${mono}`}>
         <h2 id="elo-title" className="font-normal">
-          Elo · last {duels} rated {duels === 1 ? "duel" : "duels"}
+          {title} · last {count} {units}
         </h2>
         <p>
           High <span className="text-text">{num(high)}</span>
@@ -50,9 +69,12 @@ export default function EloChart({ points, next }: { points: EloPoint[]; next: {
       </div>
       <svg
         role="img"
-        aria-label={`Elo over the last ${duels} rated ${duels === 1 ? "duel" : "duels"}, from ${num(first)} to ${num(last)}, high ${num(high)}${
-          next ? `. ${next.name} starts at ${num(next.elo)}` : ""
-        }`}
+        aria-label={
+          aria ??
+          `${title} over the last ${count} ${units}, from ${num(first)} to ${num(last)}, high ${num(high)}${
+            next ? `. ${next.name} starts at ${num(next.elo)}` : ""
+          }`
+        }
         viewBox={`0 0 ${W} ${H}`}
         preserveAspectRatio="none"
         className="mt-3.5 block h-[180px] w-full"

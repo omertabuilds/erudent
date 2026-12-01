@@ -1,5 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import type { SprintPreset } from "@/lib/erudent";
+import type { SprintPreset, SprintRunStatus } from "@/lib/erudent";
 import { validateSprintSettings, type SprintSettings } from "@/lib/sprint";
 import { cleanPace, type KeyPress } from "@/lib/sprint-run";
 
@@ -85,4 +85,95 @@ export async function sprintPace(
   } catch {
     return null;
   }
+}
+
+/* History. Direct reads of the player's own sprint_runs (RLS); these can move to the erudent.ts wrappers later. */
+
+export type SprintHistoryRun = { id: string; date: string; score: number; preset: SprintPreset; status: SprintRunStatus };
+export type SprintHistoryPage = { runs: SprintHistoryRun[]; hasMore: boolean };
+export type SprintStats = { pb: number | null; last10Avg: number | null; total: number };
+
+/** Runs on one page of the history list. */
+export const HISTORY_PAGE_SIZE = 20;
+/** Runs on the score chart. */
+export const TREND_RUNS = 50;
+
+const RUN_COLUMNS = "id, score, preset, status, started_at"; // never the keylog or seed
+type RunRow = Omit<SprintHistoryRun, "date"> & { started_at: string };
+
+function rowsOf<T>({ data, error }: { data: unknown; error: { message: string } | null }): T[] {
+  if (error) throw new Error(error.message);
+  if (!Array.isArray(data)) throw new Error("bad_sprint_response");
+  return data as T[];
+}
+
+const toRun = ({ id, score, preset, status, started_at }: RunRow): SprintHistoryRun => ({
+  id,
+  date: started_at,
+  score,
+  preset,
+  status,
+});
+
+/** Signed in. One page of the player's runs, newest first. `page` is 0-based. */
+export async function sprintHistory(sb: SupabaseClient, { page }: { page: number }): Promise<SprintHistoryPage> {
+  const from = page * HISTORY_PAGE_SIZE;
+  const rows = rowsOf<RunRow>(
+    await sb
+      .from("sprint_runs")
+      .select(RUN_COLUMNS)
+      .order("started_at", { ascending: false })
+      .order("id", { ascending: false })
+      .range(from, from + HISTORY_PAGE_SIZE), // one extra row says whether there's a next page
+  );
+  return { runs: rows.slice(0, HISTORY_PAGE_SIZE).map(toRun), hasMore: rows.length > HISTORY_PAGE_SIZE };
+}
+
+/** Signed in. The latest verified standard runs, newest first. */
+export async function sprintTrend(sb: SupabaseClient): Promise<SprintHistoryRun[]> {
+  return rowsOf<RunRow>(
+    await sb
+      .from("sprint_runs")
+      .select(RUN_COLUMNS)
+      .eq("status", "verified")
+      .eq("preset", "zetamac")
+      .order("started_at", { ascending: false })
+      .order("id", { ascending: false })
+      .limit(TREND_RUNS),
+  ).map(toRun);
+}
+
+/** Signed in. Best score, mean of the latest ten and number of verified standard runs. */
+export async function sprintStats(sb: SupabaseClient): Promise<SprintStats> {
+  const [best, latest, all] = await Promise.all([
+    sb
+      .from("sprint_runs")
+      .select("score")
+      .eq("status", "verified")
+      .eq("preset", "zetamac")
+      .order("score", { ascending: false })
+      .limit(1),
+    sb
+      .from("sprint_runs")
+      .select("score")
+      .eq("status", "verified")
+      .eq("preset", "zetamac")
+      .order("started_at", { ascending: false })
+      .order("id", { ascending: false })
+      .limit(10),
+    sb
+      .from("sprint_runs")
+      .select("id", { count: "exact", head: true })
+      .eq("status", "verified")
+      .eq("preset", "zetamac"),
+  ]);
+  const top = rowsOf<{ score: number }>(best);
+  const last10 = rowsOf<{ score: number }>(latest);
+  if (all.error) throw new Error(all.error.message);
+  if (typeof all.count !== "number") throw new Error("bad_sprint_response");
+  return {
+    pb: top.length ? top[0].score : null,
+    last10Avg: last10.length ? last10.reduce((sum, r) => sum + r.score, 0) / last10.length : null,
+    total: all.count,
+  };
 }

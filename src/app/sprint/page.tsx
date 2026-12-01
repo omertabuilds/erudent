@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { requirePlayer } from "@/lib/session";
 import { SiteHeaderView } from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
@@ -20,6 +21,14 @@ export default async function SprintPage() {
 
       <main className="mx-auto w-full max-w-[1240px] flex-[1_0_auto] px-4 pt-8 pb-14 md:px-10">
         <SprintRoom />
+        <div className="mx-auto mt-2 w-full max-w-[720px]">
+          <Link
+            href="/sprint/history"
+            className="inline-flex min-h-11 items-center text-[14px] text-text-muted hover:text-text"
+          >
+            History
+          </Link>
+        </div>
       </main>
 
       <SiteFooter />
