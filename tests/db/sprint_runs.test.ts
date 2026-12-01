@@ -57,4 +57,40 @@ describe("sprint runs", () => {
       { problem_index: 1, typed_value: "42" },
     ]);
   });
+
+  test("a run can be pending, verified, rejected or expired, nothing else", async () => {
+    const run = await addRun(await makeUser(db, "alice"));
+    const setStatus = (s: string) =>
+      db.query<{ status: string }>(`update sprint_runs set status = $2 where id = $1 returning status`, [run, s]);
+    for (const s of ["pending", "verified", "rejected", "expired"]) {
+      expect((await setStatus(s)).rows).toEqual([{ status: s }]);
+    }
+    await expect(setStatus("cheated")).rejects.toThrow(/sprint_runs_status_check/);
+  });
+
+  test("an answer's op is add, sub, mul, div or empty, nothing else", async () => {
+    const run = await addRun(await makeUser(db, "alice"));
+    await addAnswer(run, 0);
+    const setOp = (op: string | null) =>
+      db.query<{ op: string | null }>(`update sprint_answers set op = $2 where run_id = $1 returning op`, [run, op]);
+    for (const op of ["add", "sub", "mul", "div", null]) {
+      expect((await setOp(op)).rows).toEqual([{ op }]);
+    }
+    await expect(setOp("pow")).rejects.toThrow(/check constraint/);
+  });
+
+  test("the browser can't write ended_at, op or display, even on its own rows", async () => {
+    const a = await makeUser(db, "alice");
+    const run = await addRun(a);
+    await addAnswer(run, 0);
+    for (const sql of [
+      `update public.sprint_runs set ended_at = now() where id = $1`,
+      `update public.sprint_answers set op = 'add' where run_id = $1`,
+      `update public.sprint_answers set display = 'x' where run_id = $1`,
+    ]) {
+      for (const uid of [a, null]) {
+        await expect(asUser(db, uid, sql, [run]), sql).rejects.toThrow(/permission denied|row-level security/);
+      }
+    }
+  });
 });
