@@ -188,6 +188,10 @@ export type SprintPreset = (typeof SPRINT_PRESETS)[number];
 export const SPRINT_RUN_STATUSES = ["pending", "verified", "rejected"] as const;
 export type SprintRunStatus = (typeof SPRINT_RUN_STATUSES)[number];
 
+/** What a sprint pace curve is measured against: your best run, or the average of your last 10. */
+export const SPRINT_PACE_AGAINST = ["pb", "avg10"] as const;
+export type SprintPaceAgainst = (typeof SPRINT_PACE_AGAINST)[number];
+
 /** What the browser reported about a run. The column defaults to {}, so every key may be missing. */
 export type SprintClientMeta = { tab_switches?: number; paste_attempts?: number; user_agent?: string };
 
@@ -316,6 +320,13 @@ export const api = {
       "get_mastery",
       userId ? { p_user: userId } : undefined,
     ),
+  /** Signed in. Your correct answers so far at each second, 0 to durationSec; null with no run to pace against. */
+  sprintPace: (
+    sb: SupabaseClient,
+    preset: SprintPreset,
+    against: SprintPaceAgainst,
+    settings: SprintSettings | null = null,
+  ) => call<number[] | null>(sb, "sprint_pace", { p_preset: preset, p_against: against, p_settings: settings }),
   /** Signed in. Only questions you've answered or skipped in practice. */
   reportPracticeQuestion: (sb: SupabaseClient, questionId: string, reason: string) =>
     call<void>(sb, "report_practice_question", { p_question: questionId, p_reason: reason }),
