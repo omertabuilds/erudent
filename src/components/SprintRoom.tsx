@@ -1,10 +1,20 @@
 "use client";
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { createClient } from "@/lib/supabase/client";
 import { friendlyError } from "@/lib/erudent";
 import { DEFAULT_SPRINT_SETTINGS, SPRINT_LABEL, generateSprintProblems, type SprintProblem } from "@/lib/sprint";
-import { sprintPace, startSprint, submitSprint, type SprintPayload, type SprintResult } from "@/lib/sprint-client";
+import {
+  sprintPace,
+  sprintStats,
+  startSprint,
+  submitSprint,
+  type SprintPayload,
+  type SprintResult,
+  type SprintStats,
+} from "@/lib/sprint-client";
+import { solveTimes, type Solve } from "@/lib/sprint-results";
 import {
   applyInput,
   cleanKeylog,
@@ -14,17 +24,18 @@ import {
   newRun,
   paceDelta,
   spokenProblem,
-  statusLine,
   MAX_KEYLOG,
   type RunState,
 } from "@/lib/sprint-run";
 import { check } from "@/lib/warmup";
+import SprintResults from "@/components/SprintResults";
 import { caption } from "@/components/ui";
 
 const PRESET = "zetamac";
 
 type Phase = "idle" | "starting" | "startError" | "countdown" | "live" | "submitting" | "submitError" | "done";
 type Session = { runId: string; problems: SprintProblem[]; durationMs: number };
+type Results = { result: SprintResult; solves: Solve[]; stats: SprintStats | null };
 
 /**
  * A timed arithmetic run. The server picks the seed and scores the keylog; this screen only plays it.
@@ -39,7 +50,7 @@ export default function SprintRoom() {
   const [elapsed, setElapsed] = useState(0);
   const [pace, setPace] = useState<number[] | null>(null);
   const [confirming, setConfirming] = useState(false);
-  const [result, setResult] = useState<SprintResult | null>(null);
+  const [results, setResults] = useState<Results | null>(null);
   const [error, setError] = useState("");
 
   const inputRef = useRef<HTMLInputElement>(null);
@@ -51,6 +62,7 @@ export default function SprintRoom() {
   const t0 = useRef<number | null>(null); // when the first problem rendered
   const meta = useRef({ tabSwitches: 0, pasteAttempts: 0 });
   const payload = useRef<SprintPayload | null>(null); // set once, when time is up
+  const stats = useRef<SprintStats | null>(null); // the record before this run; fixed once payload is set
 
   useEffect(
     () => () => {
@@ -61,7 +73,7 @@ export default function SprintRoom() {
     [],
   );
 
-  // Start, Try again, Keep going and Run again all take Enter as soon as they appear.
+  // Start, Try again and Keep going take Enter as soon as they appear.
   useEffect(() => {
     actionRef.current?.focus();
   }, [phase, confirming]);
@@ -72,22 +84,27 @@ export default function SprintRoom() {
     t0.current = null;
     meta.current = { tabSwitches: 0, pasteAttempts: 0 };
     payload.current = null;
+    stats.current = null;
     setRun(runRef.current);
     setSession(null);
     setCount(3);
     setElapsed(0);
     setPace(null);
     setConfirming(false);
-    setResult(null);
+    setResults(null);
     setError("");
   }, []);
 
   async function start() {
     if (busy.current) return;
     busy.current = true;
-    inputRef.current?.focus(); // inside the click, or phones won't open their keyboard
-    reset();
-    setPhase("starting");
+    // The results screen has no input: draw it now, so it can take focus inside the click, or phones
+    // won't open their keyboard.
+    flushSync(() => {
+      reset();
+      setPhase("starting");
+    });
+    inputRef.current?.focus();
     const mine = token.current;
     try {
       const { runId, seed, settings } = await startSprint(sb, { preset: PRESET });
@@ -98,6 +115,9 @@ export default function SprintRoom() {
       setPhase("countdown");
       sprintPace(sb, { preset: PRESET, settings }).then((p) => {
         if (token.current === mine) setPace(p);
+      });
+      sprintStats(sb, PRESET).then((s) => {
+        if (token.current === mine && !payload.current) stats.current = s;
       });
     } catch (e) {
       if (token.current !== mine) return;
@@ -114,16 +134,21 @@ export default function SprintRoom() {
   }
 
   const send = useCallback(async () => {
-    if (sending.current || !payload.current) return;
+    const sent = payload.current;
+    if (sending.current || !sent || !session) return;
     sending.current = true;
     const mine = token.current;
     setError("");
     setPhase("submitting");
     try {
-      const r = await submitSprint(sb, payload.current);
+      const r = await submitSprint(sb, sent);
       if (token.current !== mine) return;
       busy.current = false;
-      setResult(r);
+      setResults({
+        result: r,
+        solves: solveTimes(session.problems, sent.keylog, session.durationMs),
+        stats: stats.current,
+      });
       setPhase("done");
     } catch (e) {
       if (token.current !== mine) return;
@@ -132,7 +157,7 @@ export default function SprintRoom() {
     } finally {
       if (token.current === mine) sending.current = false;
     }
-  }, [sb]);
+  }, [sb, session]);
 
   const finish = useCallback(() => {
     if (!session || payload.current) return;
@@ -220,12 +245,25 @@ export default function SprintRoom() {
   const behind = delta !== null && delta < 0;
   const problemText = problem ? `${problem.display} =` : "";
 
+  const header = (
+    <header>
+      <p className="font-mono text-[11px] tracking-[0.12em] text-text-muted uppercase">Mathematics · Arithmetic</p>
+      <h1 className="mt-1.5 text-[32px] leading-none font-semibold tracking-[-0.045em]">{SPRINT_LABEL}</h1>
+    </header>
+  );
+
+  if (phase === "done" && results) {
+    return (
+      <div className={shell}>
+        {header}
+        <SprintResults {...results} onRunAgain={start} />
+      </div>
+    );
+  }
+
   return (
-    <div className="mx-auto flex w-full max-w-[720px] flex-col gap-4">
-      <header>
-        <p className="font-mono text-[11px] tracking-[0.12em] text-text-muted uppercase">Mathematics · Arithmetic</p>
-        <h1 className="mt-1.5 text-[32px] leading-none font-semibold tracking-[-0.045em]">{SPRINT_LABEL}</h1>
-      </header>
+    <div className={shell}>
+      {header}
 
       <section aria-label="Run" className="rounded-(--radius-lg) border border-line bg-surface p-5 md:p-8">
         {/* HUD */}
@@ -238,7 +276,7 @@ export default function SprintRoom() {
           </div>
           <div className="text-right">
             <p className={caption}>Score</p>
-            <p className={hudValue}>{result?.score ?? run.score}</p>
+            <p className={hudValue}>{run.score}</p>
           </div>
         </div>
 
@@ -259,7 +297,7 @@ export default function SprintRoom() {
           </span>
         </div>
 
-        {/* Problem, 3-2-1 or final score */}
+        {/* Problem or 3-2-1 */}
         <div className="mt-6 flex h-24 items-center justify-center text-center">
           {problem ? (
             <p
@@ -271,11 +309,6 @@ export default function SprintRoom() {
           ) : phase === "countdown" ? (
             <p aria-hidden="true" className={bigNumber}>
               {count}
-            </p>
-          ) : phase === "done" && result ? (
-            <p className={bigNumber}>
-              <span className="sr-only">Final score: </span>
-              {result.score}
             </p>
           ) : phase === "submitting" || phase === "submitError" ? (
             <p className="text-text-muted">Time.</p>
@@ -347,17 +380,14 @@ export default function SprintRoom() {
           {(phase === "startError" || phase === "submitError") && (
             <>
               <p role="alert">{error}</p>
-              <button ref={actionRef} type="button" onClick={phase === "startError" ? start : send} className={primary}>
+              <button
+                ref={actionRef}
+                type="button"
+                onClick={phase === "startError" ? start : send}
+                onKeyDown={(e) => phase === "submitError" && e.repeat && e.preventDefault()} // a held Enter doesn't resend
+                className={primary}
+              >
                 Try again
-              </button>
-            </>
-          )}
-
-          {phase === "done" && result && (
-            <>
-              <p role="status">{statusLine(result.status, result.isPB)}</p>
-              <button ref={actionRef} type="button" onClick={start} className={primary}>
-                Run again
               </button>
             </>
           )}
@@ -375,6 +405,7 @@ const problemSize = (text: string) =>
       ? "text-[clamp(22px,6.5vw,48px)]"
       : "text-[clamp(16px,4.6vw,32px)]";
 
+const shell = "mx-auto flex w-full max-w-[720px] flex-col gap-4";
 const hudValue = "text-[28px] leading-8 font-semibold tracking-[-0.03em] tabular-nums";
 const bigNumber = "text-[72px] leading-none font-extrabold tracking-[-0.03em] tabular-nums";
 const button =

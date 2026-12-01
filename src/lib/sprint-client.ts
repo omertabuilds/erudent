@@ -12,6 +12,7 @@ export type SprintPayload = {
   clientMeta: { tabSwitches: number; pasteAttempts: number; userAgent: string };
 };
 export type SprintResult = { score: number; status: string; reason?: string; isPB: boolean };
+export type SprintStats = { pb: number | null; last10Avg: number | null };
 
 const isText = (v: unknown): v is string => typeof v === "string" && v !== "";
 const record = (v: unknown) => (typeof v === "object" && v !== null ? (v as Record<string, unknown>) : {});
@@ -82,6 +83,21 @@ export async function sprintPace(
       p_settings: preset === "zetamac" ? null : settings,
     });
     return error ? null : cleanPace(data, settings.durationSec);
+  } catch {
+    return null;
+  }
+}
+
+const statOf = (v: unknown) => (typeof v === "number" && Number.isFinite(v) && v >= 0 ? v : null);
+
+/** The player's record before this run, or null. Never throws. Only the zetamac preset has one. */
+export async function sprintStats(sb: SupabaseClient, preset: SprintPreset): Promise<SprintStats | null> {
+  if (preset !== "zetamac") return null;
+  try {
+    const { data, error } = await sb.rpc("sprint_stats");
+    if (error || typeof data !== "object" || data === null || Array.isArray(data)) return null;
+    const { pb, last10Avg } = record(data);
+    return { pb: statOf(pb), last10Avg: statOf(last10Avg) };
   } catch {
     return null;
   }
