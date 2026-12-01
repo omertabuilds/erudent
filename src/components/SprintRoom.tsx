@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { createClient } from "@/lib/supabase/client";
-import { friendlyError } from "@/lib/erudent";
+import { friendlyError, type SprintPaceAgainst, type SprintPreset } from "@/lib/erudent";
 import { DEFAULT_SPRINT_SETTINGS, SPRINT_LABEL, generateSprintProblems, type SprintProblem } from "@/lib/sprint";
 import {
   sprintPace,
@@ -14,6 +14,7 @@ import {
   type SprintResult,
   type SprintStats,
 } from "@/lib/sprint-client";
+import { readCustomSettings, readPaceChoice, resolveSprintRun, useCustomSettings } from "@/lib/sprint-prefs";
 import { solveTimes, type Solve } from "@/lib/sprint-results";
 import {
   applyInput,
@@ -31,17 +32,16 @@ import { check } from "@/lib/warmup";
 import SprintResults from "@/components/SprintResults";
 import { caption } from "@/components/ui";
 
-const PRESET = "zetamac";
-
 type Phase = "idle" | "starting" | "startError" | "countdown" | "live" | "submitting" | "submitError" | "done";
-type Session = { runId: string; problems: SprintProblem[]; durationMs: number };
+type Session = { runId: string; problems: SprintProblem[]; durationMs: number; against: SprintPaceAgainst | null };
 type Results = { result: SprintResult; solves: Solve[]; stats: SprintStats | null };
 
 /**
  * A timed arithmetic run. The server picks the seed and scores the keylog; this screen only plays it.
  * Every phase draws the same fixed-height slots, so nothing moves while you type.
+ * `autoStart`: opened from the play card, so the run starts without pressing Start.
  */
-export default function SprintRoom() {
+export default function SprintRoom({ preset, autoStart }: { preset: SprintPreset; autoStart: boolean }) {
   const sb = useRef(createClient()).current;
   const [phase, setPhase] = useState<Phase>("idle");
   const [session, setSession] = useState<Session | null>(null);
@@ -52,6 +52,7 @@ export default function SprintRoom() {
   const [confirming, setConfirming] = useState(false);
   const [results, setResults] = useState<Results | null>(null);
   const [error, setError] = useState("");
+  const custom = useCustomSettings(); // for the idle clock; start() reads its own
 
   const inputRef = useRef<HTMLInputElement>(null);
   const actionRef = useRef<HTMLButtonElement>(null); // the main button on screen, if any
@@ -106,17 +107,21 @@ export default function SprintRoom() {
     });
     inputRef.current?.focus();
     const mine = token.current;
+    const chosen = resolveSprintRun(preset, readCustomSettings(), readPaceChoice());
+    const { against } = chosen;
     try {
-      const { runId, seed, settings } = await startSprint(sb, { preset: PRESET });
+      const { runId, seed, settings } = await startSprint(sb, { preset: chosen.preset, settings: chosen.settings });
       if (token.current !== mine) return;
       // Each solve takes at least one key, so this many problems can't run out.
       const problems = generateSprintProblems(seed, MAX_KEYLOG, settings);
-      setSession({ runId, problems, durationMs: settings.durationSec * 1000 });
+      setSession({ runId, problems, durationMs: settings.durationSec * 1000, against });
       setPhase("countdown");
-      sprintPace(sb, { preset: PRESET, settings }).then((p) => {
-        if (token.current === mine) setPace(p);
-      });
-      sprintStats(sb, PRESET).then((s) => {
+      if (against) {
+        sprintPace(sb, { preset: chosen.preset, settings, against }).then((p) => {
+          if (token.current === mine) setPace(p);
+        });
+      }
+      sprintStats(sb, chosen.preset).then((s) => {
         if (token.current === mine && !payload.current) stats.current = s;
       });
     } catch (e) {
@@ -126,6 +131,21 @@ export default function SprintRoom() {
       setPhase("startError");
     }
   }
+
+  // Auto start, once. A timeout, because start() uses flushSync; StrictMode's first mount clears its own.
+  // Dropping start=1 stops a reload from starting another run. Going Back can restore this page with
+  // its old props, so the URL has the last word.
+  const pendingAutoStart = useRef(autoStart);
+  useEffect(() => {
+    if (!pendingAutoStart.current) return;
+    const timer = setTimeout(() => {
+      pendingAutoStart.current = false;
+      if (new URLSearchParams(window.location.search).get("start") !== "1") return;
+      window.history.replaceState(null, "", `/sprint?preset=${preset}`);
+      start();
+    }, 0);
+    return () => clearTimeout(timer);
+  });
 
   function abandon() {
     busy.current = false;
@@ -237,7 +257,8 @@ export default function SprintRoom() {
     if (phase === "live" && !payload.current) meta.current.pasteAttempts += 1;
   }
 
-  const durationMs = session?.durationMs ?? DEFAULT_SPRINT_SETTINGS.durationSec * 1000;
+  const idleSettings = resolveSprintRun(preset, custom, "off").settings ?? DEFAULT_SPRINT_SETTINGS;
+  const durationMs = session?.durationMs ?? idleSettings.durationSec * 1000;
   const problem = phase === "live" ? (session?.problems[run.index] ?? null) : null;
   const inRun = phase === "countdown" || phase === "live";
   const ended = phase === "submitting" || phase === "submitError";
@@ -282,7 +303,7 @@ export default function SprintRoom() {
 
         {/* Pacing. Keeps its height with no pace. */}
         <div className={`mt-4 flex h-6 items-center gap-3 ${delta === null ? "invisible" : ""}`}>
-          <span className={`${caption} flex-none`}>vs best</span>
+          <span className={`${caption} flex-none`}>{session?.against === "avg10" ? "vs last 10" : "vs best"}</span>
           <span aria-hidden="true" className="relative h-1 flex-1 rounded-full bg-surface-raised">
             <span
               className={`absolute inset-y-0 ${behind ? "right-1/2 rounded-l-full bg-pencil" : "left-1/2 rounded-r-full bg-text"}`}
