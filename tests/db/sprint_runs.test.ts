@@ -5,9 +5,10 @@ import { asUser, createDb, makeUser, type Db } from "./harness";
 
 let db: Db;
 
+// PGlite setup can exceed 60 s on a busy machine.
 beforeEach(async () => {
   db = await createDb();
-});
+}, 180_000);
 
 async function addRun(uid: string) {
   const r = await db.query<{ id: string }>(
