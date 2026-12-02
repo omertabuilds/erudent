@@ -237,6 +237,18 @@ export type SprintStatsResult = {
   slowest: { display: string; ms: number }[]; // up to 5 correct answers from the last 10 runs, longest first
 };
 
+/** One of your ended sprint runs, as listed by get_sprint_runs. */
+export type SprintHistoryRun = {
+  date: string; // when it ended
+  score: number;
+  preset: SprintPreset;
+  status: Exclude<SprintRunStatus, "pending">;
+  settings: SprintSettings | null; // null unless the preset is custom
+};
+
+/** A page of sprint history. A null cursor means there are no more runs. */
+export type SprintRunsPage = { runs: SprintHistoryRun[]; cursor: string | null };
+
 async function call<T>(sb: SupabaseClient, fn: string, args?: Record<string, unknown>): Promise<T> {
   const { data, error } = await sb.rpc(fn, args);
   if (error) throw new Error(error.message);
@@ -343,6 +355,9 @@ export const api = {
   /** Signed in. Your own Sprint stats for one preset; null means all runs. */
   sprintStats: (sb: SupabaseClient, preset: SprintPreset | null = null) =>
     call<SprintStatsResult>(sb, "sprint_stats", { p_preset: preset }),
+  /** Signed in. Your ended runs, newest first, 20 per page; pass the returned cursor for the next page. */
+  sprintRuns: (sb: SupabaseClient, cursor: string | null = null) =>
+    call<SprintRunsPage>(sb, "get_sprint_runs", { p_cursor: cursor }),
   /** Signed in. Only questions you've answered or skipped in practice. */
   reportPracticeQuestion: (sb: SupabaseClient, questionId: string, reason: string) =>
     call<void>(sb, "report_practice_question", { p_question: questionId, p_reason: reason }),
@@ -374,6 +389,7 @@ export function friendlyError(e: unknown): string {
     no_question: "There's no question to answer. Load the next one.",
     in_match: "Finish your match first.",
     not_attempted: "You can only report questions you've answered.",
+    invalid_cursor: "Couldn't load more runs. Refresh and try again.",
     invalid_tier: "Pick a tier from 1 to 6.",
     invalid_range: "The lowest tier can't be above the highest.",
     no_profile: "Finish setting up your profile first.",

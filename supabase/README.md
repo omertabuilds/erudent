@@ -47,6 +47,9 @@ answers**, and nothing else. Everything else goes through functions (RPCs) in `m
 | `report_practice_question(question, reason)` | signed in | Only for questions you've attempted in practice. Saved to `reports` with no match. |
 | `sprint_pace(preset, against, settings)` | signed in | Your own Sprint pace: correct answers at each second, as an array. Against your best run (`pb`, zetamac only) or last 10 (`avg10`). Null if there's no verified run with those settings. |
 | `sprint_stats(preset)` | signed in | Your own Sprint stats, verified runs only: best run (zetamac only), average of the last 10, number of runs, last 50 scores, speed per operation, 5 slowest problems of the last 10 runs. Null preset = all runs. |
+| `sprint_start(user, seed, settings, preset, duration_sec)` | server only | Opens a pending Sprint run and expires the player's older pending ones. Returns `{id, started_at}`. Errors: `no_profile`, `rate_limited` (60 starts an hour). |
+| `sprint_finish(user, run, status, score, reason, keylog, client_meta, answers)` | server only | Closes the player's pending run as `verified` or `rejected` and saves its answers, all or nothing. Returns `{is_pb}`. Errors: `invalid_status`, `invalid_answers`, `run_not_found`, `run_not_pending`. |
+| `get_sprint_runs(cursor)` | signed in | Your own Sprint runs that have ended (verified, rejected, expired), newest first by `ended_at`, 20 per page. The cursor is opaque; null = no more. A bad one raises `invalid_cursor`. |
 
 **Usernames:** 3–20 of a–z A–Z 0–9 _ . -, starting with a letter or digit, never two
 symbols in a row. Shown as typed, unique ignoring case. Reserved names and the wordlist
@@ -75,6 +78,64 @@ A run's `status` is `pending`, `verified`, `rejected` or `expired`. `ended_at` i
 server code moves the run out of `pending`, and is null while it's pending. Each answer can carry
 the problem's operation in `op` (`add`, `sub`, `mul` or `div`) and its shown text in `display`;
 both can be null.
+A run starts with `sprint_start`: a player has one pending run, so older pending ones become
+`expired`, and they get 60 starts an hour, whatever became of the runs. It finishes with
+`sprint_finish`, once, as `verified` or `rejected`; one bad answer and nothing is saved. `is_pb` is
+true when a verified zetamac run scores above 0 and above all the player's earlier verified zetamac
+runs. Both trust the `user` they're given, so the server must check who is calling first.
+
+### Sprint function
+
+`functions/sprint` is the Edge Function that starts and submits runs. `handler.ts` holds all the logic
+and is tested in `tests/sprint-function.test.ts`; `index.ts` is the thin Deno adapter, the only place
+that knows the database calls. Send a `POST` with the player's `Authorization: Bearer <jwt>`. The player
+always comes from that token, never from the body.
+
+| Request | Response |
+| --- | --- |
+| `{action: "start", preset, settings?}` | `{runId, seed, settings, startedAt}` |
+| `{action: "submit", runId, keylog: [{t, k}], clientMeta: {tabSwitches, pasteAttempts, userAgent}}` | `{score, status, isPB}`, plus `reason` when rejected |
+
+On start, `preset` is `zetamac`, which always uses the default settings, or `custom`, which needs valid
+`settings`. The seed is made on the server. On submit, the server replays the keylog against the stored
+seed and settings. The score and answers come from that replay; a score in the body is never read. `t` is
+milliseconds since the run started, and so is each saved answer's `t_ms`. `userAgent` is stored up to 512
+characters; the replay gets the first 256.
+
+Errors are `{error: code}`:
+
+| Status | Code | When |
+| --- | --- | --- |
+| 400 | `bad_request` | Not a POST, or a malformed body |
+| 400 | `invalid_settings` | Custom settings that aren't allowed |
+| 401 | `not_signed_in` | No token, or a bad one |
+| 404 | `run_not_found` | No such run, or another player's: they look the same |
+| 409 | `run_not_pending` | Already submitted, or expired |
+| 413 | `payload_too_large` | Body over 512 KiB |
+| 413 | `keylog_too_large` | Over 5000 keys |
+| 429 | `rate_limited` | Too many starts |
+| 500 | `internal` | Anything else. The cause is never in the response. |
+
+**Time checks:** a run the replay verified is still rejected as `keys_ahead_of_clock` if its last key is
+later than the time elapsed on the server, or as `submitted_late` if it arrives more than 30 seconds after
+the run's duration. The replay's own rejections come first.
+
+**Before deploying:** `sprint_start` and `sprint_finish` must exist
+(`migrations/20261130170000_sprint_start_finish.sql`) and match these calls, made with `service_role`:
+
+- `sprint_start(p_user, p_seed, p_settings, p_preset, p_duration_sec)` returns `{id, started_at}`
+- `sprint_finish(p_user, p_run, p_status, p_score, p_reason, p_keylog, p_client_meta, p_answers)` returns `{is_pb}`
+
+### How someone could still cheat
+
+- **Bots:** the client knows the seed, so a bot can work out every answer and fake a human-looking keylog.
+- **Key times:** they are reported by the client. The server's elapsed time only bounds them: the last key
+  can't be in the future and the run can't arrive too late, but everything in between can be made up.
+- **clientMeta:** tab switches, paste attempts and the user agent are all self-reported.
+- **Outside help:** a calculator, a second device or another person.
+- **Pacing:** staying just above the timing thresholds. Under 10 correct answers, the median pace rule
+  doesn't apply at all.
+- **Cherry-picking:** abandoning a run that's going badly costs only one of the 60 starts an hour.
 
 ## Applying migrations
 

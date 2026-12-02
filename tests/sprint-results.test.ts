@@ -118,14 +118,30 @@ describe("sprintStats", () => {
   type Sb = Parameters<typeof sprintStats>[0];
   const fake = (rpc: (...args: unknown[]) => unknown) => ({ rpc }) as unknown as Sb;
 
-  test("calls sprint_stats with no arguments", async () => {
+  test("calls sprint_stats with the zetamac preset", async () => {
     const calls: unknown[][] = [];
     const sb = fake(async (...args) => {
       calls.push(args);
-      return { data: { pb: 0, last10Avg: 1.5 }, error: null };
+      const pb = { score: 0, runId: "r1", date: "2026-11-30T08:00:00+00:00" };
+      return { data: { pb, last10Avg: 1.5 }, error: null };
     });
     expect(await sprintStats(sb, "zetamac")).toEqual({ pb: 0, last10Avg: 1.5 });
-    expect(calls).toEqual([["sprint_stats"]]);
+    expect(calls).toEqual([["sprint_stats", { p_preset: "zetamac" }]]);
+  });
+
+  test("pb is the best run's score, or null when there is none or it's bad", async () => {
+    const best = { score: 40, runId: "r1", date: "2026-11-30T08:00:00+00:00" };
+    const read = (pb: unknown) =>
+      sprintStats(
+        fake(async () => ({ data: { pb, last10Avg: 3 }, error: null })),
+        "zetamac",
+      );
+    expect(await read(null)).toEqual({ pb: null, last10Avg: 3 });
+    expect(await read(best)).toEqual({ pb: 40, last10Avg: 3 });
+    for (const score of [-1, NaN, Infinity, "4", null]) {
+      expect(await read({ ...best, score })).toEqual({ pb: null, last10Avg: 3 });
+    }
+    expect(await read({})).toEqual({ pb: null, last10Avg: 3 });
   });
 
   test("bad fields are null", async () => {
