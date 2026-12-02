@@ -239,9 +239,44 @@ export type SprintHistoryRun = {
 /** A page of sprint history. A null cursor means there are no more runs. */
 export type SprintRunsPage = { runs: SprintHistoryRun[]; cursor: string | null };
 
+/** One key press sent to the sprint function: ms since the run started, and the key. */
+export type SprintKeyPress = { t: number; k: string };
+
+/** What the browser reports about a run when submitting it. The server can't verify these. */
+export type SprintSubmitMeta = { tabSwitches: number; pasteAttempts: number; userAgent: string };
+
+/** The sprint function's reply to start. The seed comes from the server. */
+export type SprintStartResult = { runId: string; seed: string; settings: SprintSettings; startedAt: string };
+
+/** The sprint function's reply to submit. The score is the server's replay, not the browser's count. */
+export type SprintSubmitResult = { score: number; status: SprintRunStatus; reason?: string; isPB: boolean };
+
 async function call<T>(sb: SupabaseClient, fn: string, args?: Record<string, unknown>): Promise<T> {
   const { data, error } = await sb.rpc(fn, args);
   if (error) throw new Error(error.message);
+  return data as T;
+}
+
+const isText = (v: unknown): v is string => typeof v === "string" && v.length > 0;
+
+/** The code from an Edge Function error: the JSON body's error (or message), else the client's message. */
+async function functionErrorCode(error: unknown): Promise<string> {
+  const { context, message } = (error ?? {}) as { context?: unknown; message?: unknown };
+  if (context instanceof Response) {
+    try {
+      const body = (await context.json()) as { error?: unknown; message?: unknown } | null;
+      if (isText(body?.error)) return body.error;
+      if (isText(body?.message)) return body.message;
+    } catch {
+      // Not JSON, or already read: use the message.
+    }
+  }
+  return isText(message) ? message : String(error);
+}
+
+async function invokeSprint<T>(sb: SupabaseClient, body: Record<string, unknown>): Promise<T> {
+  const { data, error } = await sb.functions.invoke("sprint", { body });
+  if (error) throw new Error(await functionErrorCode(error));
   return data as T;
 }
 
@@ -345,6 +380,14 @@ export const api = {
   /** Signed in. Your ended runs, newest first, 20 per page; pass the returned cursor for the next page. */
   sprintRuns: (sb: SupabaseClient, cursor: string | null = null) =>
     call<SprintRunsPage>(sb, "get_sprint_runs", { p_cursor: cursor }),
+
+  // Sprint (Edge Function)
+  /** Signed in. Opens a run; the server picks the seed. Settings only for the custom preset. */
+  startSprint: (sb: SupabaseClient, preset: SprintPreset, settings?: SprintSettings) =>
+    invokeSprint<SprintStartResult>(sb, { action: "start", preset, ...(settings === undefined ? {} : { settings }) }),
+  /** Signed in. The server replays the keylog; its score is the one that counts. */
+  submitSprint: (sb: SupabaseClient, runId: string, keylog: SprintKeyPress[], clientMeta: SprintSubmitMeta) =>
+    invokeSprint<SprintSubmitResult>(sb, { action: "submit", runId, keylog, clientMeta }),
   /** Signed in. Only questions you've answered or skipped in practice. */
   reportPracticeQuestion: (sb: SupabaseClient, questionId: string, reason: string) =>
     call<void>(sb, "report_practice_question", { p_question: questionId, p_reason: reason }),
@@ -388,6 +431,14 @@ export function friendlyError(e: unknown): string {
     tagline_length: "Keep the tagline to 60 characters.",
     invalid_banner: "Pick one of the four banners.",
     invalid_accent: "Pick one of the accents.",
+    // Sprint (Edge Function).
+    invalid_action: "Couldn't do that. Refresh and try again.",
+    invalid_preset: "Pick one of the sprint modes.",
+    invalid_settings: "Those sprint settings don't work. Check them and try again.",
+    invalid_keylog: "Couldn't read that run. Start a new one.",
+    run_not_found: "That run doesn't exist. Start a new one.",
+    run_not_pending: "That run is already over. Start a new one.",
+    run_expired: "That run timed out. Start a new one.",
     // Profile pictures. avatar_* codes come from the browser (lib/avatar.ts) or set_avatar;
     // the rest are Storage's own messages.
     avatar_too_big: "That picture is over 2 MB. Pick a smaller one.",
