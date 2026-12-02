@@ -14,7 +14,7 @@
  *   - Short runs: under MIN_ANSWERS_FOR_PACE correct answers, the pace rule is skipped.
  */
 
-import { generateSprintProblems, validateSprintSettings, type SprintSettings } from "./sprint";
+import { generateSprintProblems, validateSprintSettings, type SprintProblem, type SprintSettings } from "./sprint";
 
 /** Nobody can read, solve and type a long answer faster than a bare reaction time. */
 export const MIN_LONG_ANSWER_MS = 150;
@@ -111,7 +111,8 @@ function checkTimestamps(events: readonly SprintKeyEvent[], durationMs: number):
   return null;
 }
 
-type Solve = { digits: number; ms: number };
+/** problem and tMs (since the run started) are the answer itself; digits and ms (the solve gap) are for the rules. */
+type Solve = { problem: SprintProblem; tMs: number; digits: number; ms: number };
 
 /** One entry per correct answer. Keys at or after the end of the run are ignored. */
 function replay(seed: string, settings: SprintSettings, events: readonly SprintKeyEvent[]): Solve[] {
@@ -124,9 +125,10 @@ function replay(seed: string, settings: SprintSettings, events: readonly SprintK
   for (const { t, k } of events) {
     if (t >= durationMs) break; // timestamps are already known to be in order
     buffer = k === "Backspace" ? buffer.slice(0, -1) : buffer + k;
-    const answer = String(problems[solves.length].answer);
+    const problem = problems[solves.length];
+    const answer = String(problem.answer);
     if (buffer !== answer) continue;
-    solves.push({ digits: answer.length, ms: t - solvedAt });
+    solves.push({ problem, tMs: t, digits: answer.length, ms: t - solvedAt });
     solvedAt = t;
     buffer = "";
   }
@@ -139,26 +141,10 @@ function median(values: readonly number[]): number {
   return sorted.length % 2 === 1 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
 }
 
-/**
- * Throws SprintShapeError for a malformed keylog or clientMeta, and a plain Error for bad settings (a
- * server bug). Rejections are returned, never thrown.
- */
-export function verifySprintRun(input: {
-  seed: string;
-  settings: SprintSettings;
-  keylog: unknown;
-  clientMeta: unknown;
-}): SprintVerifyResult {
-  const settings = validateSprintSettings(input.settings);
-  const meta = validateClientMeta(input.clientMeta);
-  if (!Array.isArray(input.keylog)) throw new SprintShapeError("Sprint keylog must be an array");
-  if (input.keylog.length > MAX_KEYLOG_EVENTS) return rejected("keylog_too_large", 0);
-  const events = validateEvents(input.keylog);
+type VerifyInput = { seed: string; settings: SprintSettings; keylog: unknown; clientMeta: unknown };
 
-  const badTimestamp = checkTimestamps(events, settings.durationSec * 1000);
-  if (badTimestamp) return rejected(badTimestamp, 0);
-
-  const solves = replay(input.seed, settings, events);
+/** The rules that need a replayed run. They keep its score. */
+function judge(solves: readonly Solve[], meta: SprintClientMeta): SprintVerifyResult {
   const score = solves.length;
   if (meta.pasteAttempts > 0) return rejected("paste_attempt", score);
   if (meta.tabSwitches >= TAB_SWITCH_LIMIT) return rejected("tab_switches", score);
@@ -169,4 +155,33 @@ export function verifySprintRun(input: {
     return rejected("superhuman_pace", score);
   }
   return { status: "verified", score };
+}
+
+/**
+ * The result plus the correct answers behind it: always exactly `result.score` of them. tMs is
+ * milliseconds since the run started.
+ *
+ * Throws SprintShapeError for a malformed keylog or clientMeta, and a plain Error for bad settings (a
+ * server bug). Rejections are returned, never thrown.
+ */
+export function verifySprintRunWithAnswers(input: VerifyInput): {
+  result: SprintVerifyResult;
+  answers: { problem: SprintProblem; tMs: number }[];
+} {
+  const settings = validateSprintSettings(input.settings);
+  const meta = validateClientMeta(input.clientMeta);
+  if (!Array.isArray(input.keylog)) throw new SprintShapeError("Sprint keylog must be an array");
+  if (input.keylog.length > MAX_KEYLOG_EVENTS) return { result: rejected("keylog_too_large", 0), answers: [] };
+  const events = validateEvents(input.keylog);
+
+  const badTimestamp = checkTimestamps(events, settings.durationSec * 1000);
+  if (badTimestamp) return { result: rejected(badTimestamp, 0), answers: [] };
+
+  const solves = replay(input.seed, settings, events);
+  return { result: judge(solves, meta), answers: solves.map(({ problem, tMs }) => ({ problem, tMs })) };
+}
+
+/** Just the result of verifySprintRunWithAnswers; throws the same errors. */
+export function verifySprintRun(input: VerifyInput): SprintVerifyResult {
+  return verifySprintRunWithAnswers(input).result;
 }
