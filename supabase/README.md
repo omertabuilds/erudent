@@ -38,7 +38,10 @@ answers**, and nothing else. Everything else goes through functions (RPCs) in `m
 | `rename_username(username)` | signed in | Only for flagged names. Elo and history stay. |
 | `my_player()` | signed in | Your own profile plus your private `needs_rename`, and your banner, accent, tagline and `avatar_path`. |
 | `update_profile_style(banner, accent, tagline)` | signed in | Your banner preset, accent (0 = rank hue, 1–6) and tagline (≤ 60, blocked wordlist applies). |
-| `set_avatar(path)` | signed in | Point your profile at a file you uploaded to `avatars/<your id>/`, or null to remove it. |
+| `set_avatar(null)` | signed in | Remove your picture. Pointing at a file isn't allowed anymore: every upload is reviewed (`media_needs_review`). |
+| `submit_media(kind, path, mime)` | signed in | `kind` is `avatar` or `banner`. Opens a review for a file you uploaded to `media-pending/<your id>/<kind>-….<ext>` (JPEG, PNG, WebP or GIF). A newer upload of the same kind replaces a pending one. Errors: `media_blocked` (3 rejections in 24h), `rate_limited` (20 an hour). |
+| `clear_profile_media(kind)` | signed in | Back to the initial picture or the rank banner. Drops a pending upload of that kind. |
+| `media_review_load(id)` / `media_review_finish(id, status, public_path, reason, scores, by)` / `media_reviews_pending(limit)` | server only | Used by the `moderate-media` Edge Function. |
 | `has_access()` | signed in | True once you've redeemed an invitation code. Without one, queueing, creating or joining a match and answering raise `no_access`. |
 | `next_practice_question(tier)` | signed in | Practice. Tier 1–6 stays there; null = auto (starts at your Elo's tier). Same question until it's answered or skipped. Never the answer. |
 | `submit_practice_answer(answer)` | signed in | Marks it and reveals answer + solution. Wrong format doesn't use the question up. |
@@ -164,3 +167,22 @@ the Notion **Practice Bank** (written for practice, or retired from ranked).
 `npm run import-questions` copies every **Approved** question from the Notion Question
 Bank into the database and marks it **Live**. Bad answers get marked **Needs fix**.
 Add `-- --dry` to preview. Needs the server-only keys in `.env.local` (see `.env.example`).
+
+**Pictures and banners:** nothing a player uploads is public until it's checked. The browser
+uploads to the private `media-pending` bucket and calls `submit_media`, then the
+`moderate-media` Edge Function sends the image (or up to 16 sampled frames of a GIF) to
+OpenAI's free moderation model with a stricter bar than its default, since players are 13+.
+Passed: it's copied to the public `avatars` or `banners` bucket and the profile points at it.
+Failed: it's deleted. Players can't write to the public buckets. Reviews live in
+`private.media_reviews`, which only server code can read; players see their latest state as
+`avatar_review` / `banner_review` in `my_player()`.
+
+Secrets for the function (`supabase secrets set NAME=value`):
+
+- `OPENAI_API_KEY`: without it, or when OpenAI is down, uploads wait as `pending` for a person.
+- `MEDIA_REVIEW_SECRET` (16+ characters): lets a reviewer work the queue by hand. With the anon
+  key as the bearer token, POST to `/functions/v1/moderate-media` with header
+  `x-review-secret`: `{"list": true}` returns pending uploads with 10-minute preview links;
+  `{"review_id": "…", "decision": "approve" | "reject", "reason": "…"}` decides one.
+
+Deploy with `supabase db push` (the migration), then `supabase functions deploy moderate-media`.

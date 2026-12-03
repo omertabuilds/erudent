@@ -4,20 +4,41 @@ import { useId, useRef, useState, type CSSProperties } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { api, BANNERS, friendlyError, type Banner, type MyPlayer, type ProfileStyle } from "@/lib/erudent";
-import { AVATAR_TYPES, removeAvatar, uploadAvatar } from "@/lib/avatar";
+import { MEDIA_ACCEPT, removeMedia, uploadMedia, type MediaKind } from "@/lib/media";
 import { FAR, MID, NEAR, ridge } from "@/components/landing/ridges";
 import Avatar from "@/components/Avatar";
 import { caption, quiet, secondary } from "@/components/ui";
 
 /**
- * The customize panel (picture, banner preset, accent, tagline) used on /play and /u,
+ * The customize panel (picture, banner image, banner preset, accent, tagline) used on /play and /u,
  * plus the banner preset art it previews and the round picture.
  */
 
 export type BannerPlayer = Pick<
   MyPlayer,
-  "id" | "username" | "elo" | "matches_played" | "wins" | "losses" | "draws" | "banner" | "accent" | "tagline" | "avatar_path" | "avatar_url"
+  | "id"
+  | "username"
+  | "elo"
+  | "matches_played"
+  | "wins"
+  | "losses"
+  | "draws"
+  | "banner"
+  | "accent"
+  | "tagline"
+  | "avatar_path"
+  | "avatar_url"
+  | "banner_path"
+  | "banner_url"
 >;
+
+/** What a player sees about their last upload of a kind, before they upload again. */
+const REVIEW_NOTE: Record<"pending" | "rejected", string> = {
+  pending: "Your last upload is waiting for review. It shows once it's checked.",
+  rejected: "Your last upload wasn't allowed. Try a different one.",
+};
+
+type Note = { text: string; alert: boolean } | null;
 
 /** Accent 1–6 names, in rank order. Accent 0 = the player's rank hue. */
 export const HUE_NAMES = ["Slate", "Teal", "Blue", "Violet", "Green", "Gold"] as const;
@@ -28,9 +49,9 @@ export const hue = (n: number) => (n >= 1 && n <= 6 ? `var(--rank-${n})` : "var(
 const tint = (color: string, pct: number) => `color-mix(in oklab, ${color} ${pct}%, var(--surface))`;
 
 /**
- * Profile customization: picture (uploads at once), then banner preset, accent and tagline
- * (saved together). Used under the /play banner and on your own /u profile. The preset and
- * accent are what opponents see on your match card.
+ * Profile customization: picture and banner image (each uploads and is checked at once), then banner
+ * preset, accent and tagline (saved together). Used under the /play banner and on your own /u profile.
+ * Pictures and banners can be GIFs. Nothing uploaded shows to anyone else until it passes review.
  */
 export function CustomizePanel({
   id,
@@ -40,9 +61,11 @@ export function CustomizePanel({
   onSaved,
   onDraft,
   onPicture,
+  onBannerImage,
 }: {
   id: string;
-  player: Pick<BannerPlayer, "id" | "username" | "banner" | "accent" | "tagline" | "avatar_path" | "avatar_url">;
+  player: Pick<BannerPlayer, "id" | "username" | "banner" | "accent" | "tagline" | "avatar_path" | "avatar_url"> &
+    Partial<Pick<MyPlayer, "banner_path" | "banner_url" | "avatar_review" | "banner_review">>;
   /** 1–6, or 0 while unranked: the "Rank" accent follows it. */
   tier: number;
   onClose: () => void;
@@ -50,16 +73,24 @@ export function CustomizePanel({
   /** Every draft change, for a live preview. */
   onDraft?: (style: ProfileStyle) => void;
   onPicture?: (url: string | null) => void;
+  onBannerImage?: (url: string | null) => void;
 }) {
   const router = useRouter();
   const sb = useRef(createClient()).current;
   const panelId = id;
   const [draft, setDraftState] = useState<ProfileStyle>({ banner: player.banner, accent: player.accent, tagline: player.tagline });
-  const [picture, setPicture] = useState({ path: player.avatar_path, url: player.avatar_url });
+  const [media, setMedia] = useState<Record<MediaKind, string | null>>({
+    avatar: player.avatar_url,
+    banner: player.banner_url ?? null,
+  });
   const [saving, setSaving] = useState(false);
   const [styleError, setStyleError] = useState<string | null>(null);
-  const [uploading, setUploading] = useState(false);
-  const [pictureError, setPictureError] = useState<string | null>(null);
+  const [busy, setBusy] = useState<MediaKind | null>(null);
+  const initialNote = (r: "pending" | "rejected" | null | undefined): Note => (r ? { text: REVIEW_NOTE[r], alert: r === "rejected" } : null);
+  const [notes, setNotes] = useState<Record<MediaKind, Note>>({
+    avatar: initialNote(player.avatar_review),
+    banner: initialNote(player.banner_review),
+  });
   const accentHue = hue(draft.accent || tier);
   const close = onClose;
 
@@ -84,69 +115,99 @@ export function CustomizePanel({
     }
   }
 
-  async function pick(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    e.target.value = ""; // picking the same file again still fires
-    if (!file) return;
-    setUploading(true);
-    setPictureError(null);
+  const note = (kind: MediaKind, n: Note) => setNotes((all) => ({ ...all, [kind]: n }));
+  const show = (kind: MediaKind, url: string | null) => {
+    setMedia((all) => ({ ...all, [kind]: url }));
+    (kind === "avatar" ? onPicture : onBannerImage)?.(url);
+  };
+
+  async function upload(kind: MediaKind, file: File) {
+    setBusy(kind);
+    note(kind, null);
     try {
-      const p = await uploadAvatar(sb, player.id, file);
-      setPicture(p);
-      onPicture?.(p.url);
-      router.refresh();
+      const r = await uploadMedia(sb, player.id, kind, file);
+      if (r.status === "approved") {
+        show(kind, r.url);
+        note(kind, { text: kind === "avatar" ? "Picture updated." : "Banner updated.", alert: false });
+        router.refresh();
+      } else if (r.status === "rejected") {
+        note(kind, { text: "That one wasn't allowed. Try a different image.", alert: true });
+      } else {
+        note(kind, { text: "Uploaded. It shows once it's been reviewed.", alert: false });
+      }
     } catch (err) {
-      setPictureError(friendlyError(err));
+      note(kind, { text: friendlyError(err), alert: true });
     } finally {
-      setUploading(false);
+      setBusy(null);
     }
   }
 
-  async function unsetPicture() {
-    setUploading(true);
-    setPictureError(null);
+  async function clear(kind: MediaKind) {
+    setBusy(kind);
+    note(kind, null);
     try {
-      await removeAvatar(sb, player.id);
-      setPicture({ path: null, url: null });
-      onPicture?.(null);
+      await removeMedia(sb, player.id, kind);
+      show(kind, null);
       router.refresh();
     } catch (err) {
-      setPictureError(friendlyError(err));
+      note(kind, { text: friendlyError(err), alert: true });
     } finally {
-      setUploading(false);
+      setBusy(null);
     }
   }
 
   return (
     <div id={panelId} className="border-t border-hairline px-5 py-6 md:px-8 md:py-8">
       <div className="grid gap-10 lg:grid-cols-12 lg:gap-x-16">
-        <section aria-labelledby={`${panelId}-pic`} className="lg:col-span-4">
-          <h3 id={`${panelId}-pic`} className="font-semibold">
-            Profile picture
-          </h3>
-          <div className="mt-4 flex items-center gap-4">
-            <Picture username={player.username} url={picture.url} size={64} ring={false} />
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-              <label
-                className={`${secondary} cursor-pointer has-[:disabled]:cursor-default has-[:disabled]:opacity-40 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus`}
-              >
-                {uploading ? "Uploading…" : picture.url ? "Replace" : "Upload"}
-                <input type="file" accept={AVATAR_TYPES.join(",")} onChange={pick} disabled={uploading} className="sr-only" />
-              </label>
-              {picture.url && (
-                <button type="button" onClick={unsetPicture} disabled={uploading} className={`${quiet} disabled:opacity-40`}>
-                  Remove
-                </button>
+        <div className="flex flex-col gap-10 lg:col-span-4">
+          <section aria-labelledby={`${panelId}-pic`}>
+            <h3 id={`${panelId}-pic`} className="font-semibold">
+              Profile picture
+            </h3>
+            <div className="mt-4 flex items-center gap-4">
+              <Picture username={player.username} url={media.avatar} size={64} ring={false} />
+              <MediaButtons
+                has={!!media.avatar}
+                busy={busy}
+                kind="avatar"
+                label="profile picture"
+                onPick={(f) => upload("avatar", f)}
+                onRemove={() => clear("avatar")}
+              />
+            </div>
+            <p className={`${caption} mt-3`}>JPEG, PNG, WebP, or a GIF up to 4 MB (it stays animated). Stills are cropped to a square.</p>
+            <NoteLine note={notes.avatar} />
+          </section>
+
+          <section aria-labelledby={`${panelId}-bimg`}>
+            <h3 id={`${panelId}-bimg`} className="font-semibold">
+              Banner image
+            </h3>
+            <div className="mt-4 h-20 overflow-hidden rounded-(--r-sm) border border-hairline bg-sunken">
+              {media.banner ? (
+                // A reviewed upload on Supabase Storage, maybe an animated GIF: next/image would freeze or re-encode it.
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={media.banner} alt="" className="block size-full object-cover" />
+              ) : (
+                <span className="flex size-full items-center justify-center text-[13px] text-ink-muted">Your rank&apos;s banner</span>
               )}
             </div>
-          </div>
-          <p className={`${caption} mt-3`}>JPEG, PNG or WebP. Cropped to a square. Saves as soon as it uploads.</p>
-          {pictureError && (
-            <p role="alert" className="mt-2 text-[15px] leading-[22px]">
-              {pictureError}
-            </p>
-          )}
-        </section>
+            <div className="mt-3">
+              <MediaButtons
+                has={!!media.banner}
+                busy={busy}
+                kind="banner"
+                label="banner image"
+                onPick={(f) => upload("banner", f)}
+                onRemove={() => clear("banner")}
+              />
+            </div>
+            <p className={`${caption} mt-3`}>A photo, or a GIF up to 8 MB for an animated banner. Wide images work best (3:1).</p>
+            <NoteLine note={notes.banner} />
+          </section>
+
+          <p className={caption}>Every upload is checked before anyone else can see it.</p>
+        </div>
 
         <form onSubmit={save} className="flex flex-col gap-8 lg:col-span-8">
           <fieldset>
@@ -237,12 +298,70 @@ export function CustomizePanel({
   );
 }
 
+/** Upload / Replace and Remove for one kind. The file input sits inside the label, so the label is the button. */
+function MediaButtons({
+  has,
+  busy,
+  kind,
+  label,
+  onPick,
+  onRemove,
+}: {
+  has: boolean;
+  busy: MediaKind | null;
+  kind: MediaKind;
+  label: string;
+  onPick: (file: File) => void;
+  onRemove: () => void;
+}) {
+  const disabled = busy !== null;
+  return (
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+      <label
+        className={`${secondary} cursor-pointer has-[:disabled]:cursor-default has-[:disabled]:opacity-40 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus`}
+      >
+        {busy === kind ? "Checking…" : has ? "Replace" : "Upload"}
+        <input
+          type="file"
+          accept={MEDIA_ACCEPT}
+          aria-label={`${has ? "Replace" : "Upload"} ${label}`}
+          onChange={(e) => {
+            const file = e.target.files?.[0];
+            e.target.value = ""; // picking the same file again still fires
+            if (file) onPick(file);
+          }}
+          disabled={disabled}
+          className="sr-only"
+        />
+      </label>
+      {has && (
+        <button type="button" onClick={onRemove} disabled={disabled} className={`${quiet} disabled:opacity-40`}>
+          Remove
+        </button>
+      )}
+    </div>
+  );
+}
+
+function NoteLine({ note }: { note: Note }) {
+  if (!note) return null;
+  return note.alert ? (
+    <p role="alert" className="mt-2 text-[15px] leading-[22px]">
+      {note.text}
+    </p>
+  ) : (
+    <p role="status" className="mt-2 text-[15px] leading-[22px] text-ink-muted">
+      {note.text}
+    </p>
+  );
+}
+
 /** Uploaded picture (round, cover) or the initial. 72px on md+, 56px on phones (or `size`), edged in surface over the banner. */
 export function Picture({ username, url, size, ring = true }: { username: string; url: string | null; size?: number; ring?: boolean }) {
   const edge = ring ? "rounded-full border-4 border-surface bg-surface" : "";
   const img = (px: number) =>
     url ? (
-      // A user-uploaded file on Supabase Storage, already 256×256: next/image would only add a remote config.
+      // A reviewed upload on Supabase Storage (a 256×256 still, or an animated GIF): next/image would freeze or re-encode it.
       // eslint-disable-next-line @next/next/no-img-element
       <img src={url} alt="" width={px} height={px} className="block rounded-full object-cover" style={{ width: px, height: px }} />
     ) : (

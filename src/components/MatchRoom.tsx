@@ -4,9 +4,10 @@ import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore, 
 import Image from "next/image";
 import Link from "next/link";
 import LogoMark from "@/components/Mark";
+import BannerImage from "@/components/BannerImage";
 import { createClient } from "@/lib/supabase/client";
 import { disconnectLeft } from "@/lib/disconnect";
-import { api, avatarUrl, friendlyError, TIER_NAMES, type MatchState, type Slot } from "@/lib/erudent";
+import { api, avatarUrl, bannerUrl, friendlyError, TIER_NAMES, type MatchState, type Slot } from "@/lib/erudent";
 import QuestionCanvas from "@/components/QuestionCanvas";
 import QuestionReport from "@/components/QuestionReport";
 import RankBadge, { type Rank } from "@/components/RankBadge";
@@ -29,7 +30,6 @@ function formatClock(ms: number) {
 
 const pts = (n: number) => `${n} ${n === 1 ? "PT" : "PTS"}`;
 
-const BANNER_FILES = ["rank-1-novice", "rank-2-apprentice", "rank-3-scholar", "rank-4-savant", "rank-5-sage", "rank-6-erudite"];
 
 // Shared styles (design system: dark surfaces, hairlines, Geist Mono for numbers and labels).
 const mono = "font-mono text-[11px] tracking-[0.12em] uppercase";
@@ -573,6 +573,8 @@ type Side = {
   you: boolean;
   username: string;
   avatar: string | null;
+  /** Their reviewed banner image, or null for the rank art. */
+  banner: string | null;
   rank: string;
   tier: number; // 1–6, 0 while unranked
   /** Ring, badge and rank colors: off for recorded runs and unranked players. */
@@ -620,6 +622,7 @@ function buildSides(
     you: true,
     username: m.me.username,
     avatar: avatarUrl(sb, m.me.avatar_path ?? null),
+    banner: bannerUrl(sb, m.me.banner_path),
     rank: m.me.rank,
     tier: meTier,
     marked: meTier > 0,
@@ -657,6 +660,7 @@ function buildSides(
     you: false,
     username: o.username,
     avatar: avatarUrl(sb, o.avatar_path ?? null),
+    banner: bannerUrl(sb, o.banner_path),
     rank: o.rank,
     tier: oTier,
     marked: oTier > 0 && !o.is_ghost,
@@ -721,7 +725,7 @@ function PlayerCard({ side, max, flip, gone = null }: { side: Side; max: number;
       >
         <div className={`overflow-hidden rounded-(--radius-lg) border border-line bg-surface ${flip ? "text-right" : ""}`}>
           <div className="relative h-[84px]" aria-hidden="true">
-            <Image src={`/images/banners/${BANNER_FILES[Math.max(1, side.tier) - 1]}.jpg`} alt="" fill sizes="240px" className="object-cover" />
+            <BannerImage custom={side.banner} tier={side.tier} sizes="240px" />
             <div className="absolute inset-0 bg-[linear-gradient(to_bottom,transparent_40%,var(--surface)_100%)]" />
           </div>
           <div className={`relative -mt-[26px] flex flex-col px-4 pb-4 ${flip ? "items-end" : "items-start"}`}>

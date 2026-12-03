@@ -1,14 +1,15 @@
 import { beforeEach, describe, expect, test } from "vitest";
 import { answerFor, answerKeysIn, asUser, createDb, makeUser, rpc, seedQuestions, startedAgo, type Db } from "./harness";
 
-type Card = { banner: string; accent: number; avatar_path: string | null; wins: number; losses: number; draws: number };
+type Card = { banner: string; accent: number; avatar_path: string | null; banner_path: string | null; wins: number; losses: number; draws: number };
 type MatchState = {
   status: string;
   me: Record<string, unknown> & Card;
   opponent: (Record<string, unknown> & Card & { solved: string[]; score: number | null }) | null;
 };
 
-const CARD_KEYS = ["accent", "avatar_path", "banner", "draws", "losses", "wins"];
+// banner_path added by 20261203120000_moderated_media (media.test.ts covers it).
+const CARD_KEYS = ["accent", "avatar_path", "banner", "banner_path", "draws", "losses", "wins"];
 // Added later by 20261118130000_forfeit_and_solve_times (forfeit.test.ts covers them)
 // and 20261121120000_opponent_last_seen (last_seen.test.ts).
 const SOLVE_KEYS = { top: ["resigned"], opponent: ["last_seen", "solved_at"] };
