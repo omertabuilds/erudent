@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import LogoMark from "@/components/Mark";
 import { createClient } from "@/lib/supabase/client";
 import { disconnectLeft } from "@/lib/disconnect";
 import { api, avatarUrl, friendlyError, TIER_NAMES, type MatchState, type Slot } from "@/lib/erudent";
@@ -451,8 +452,8 @@ export default function MatchRoom({ matchId, header, footer }: { matchId: string
 
       <header className="flex items-center justify-between gap-4 border-b border-line px-4 py-[18px] md:px-10">
         <div className={`flex min-w-0 items-center gap-4 ${mono} text-[#6e6a62]`}>
-          <Link href="/play" aria-label="Erudent lobby" className="font-sans text-[20px] leading-none font-bold tracking-normal text-text normal-case">
-            ∃
+          <Link href="/play" aria-label="Erudent lobby" className="flex min-h-11 items-center text-text">
+            <LogoMark size={20} />
           </Link>
           <span className="truncate">{modeLabel}</span>
         </div>

@@ -5,7 +5,7 @@
 - `tokens.css` — every color, spacing and radius as CSS variables. Dark is the default theme (`:root`); light is `[data-theme="light"]`. Source of truth for values.
 - `tokens.json` — the same tokens as data, plus the type scale.
 - `DESIGN-SYSTEM.md` — the brand rules. Read before writing UI.
-- `logos/` — final SVGs. `erudent-mark.svg` (64px+), `erudent-mark-small.svg` (favicon, small sizes), lockups and wordmarks in ink (light theme) and paper (dark theme).
+- `logos/` — final SVGs. `erudent-mark.svg` (app icon), `erudent-mark-small.svg` (bare Σ glyph), lockups and wordmarks in ink (light theme) and paper (dark theme).
 - `landing-reference.html` — the approved early-access page as plain HTML. It's a **reference to rebuild**, not code to paste.
 
 ## Task 1 — early access landing page
@@ -14,7 +14,7 @@ Rebuild `landing-reference.html` in the app's real frontend stack as the site's 
 
 1. Inspect the repo first: framework, routing, styling approach, existing backend routes for waitlist / access codes. Follow existing conventions.
 2. Bring in `tokens.css` as the global token layer (or map it into the existing theme config). Use the variables; never hardcode hex values.
-3. Copy `logos/` into the app's static assets. Favicon = `erudent-mark-small.svg`.
+3. Copy `logos/` into the app's static assets. Favicon = `src/app/icon.svg` (with `favicon.ico` and `apple-icon.png`).
 4. Font: **Archivo** (400, 600, 700, 800) via the framework's font loader. One family on this page.
 5. Wire the two forms to the real backend:
    - Waitlist: email → store it; show the confirmation state.

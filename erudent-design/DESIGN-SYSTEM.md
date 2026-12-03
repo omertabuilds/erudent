@@ -2,7 +2,7 @@ Erudent is a competitive problem-solving arena — 1v1 duels, Elo, ranked tiers.
 
 ## Principles
 
-- **Borrow nothing.** No school colors, crests, seals, Latin, roman-numeral dates or "EST." lines. Every motif comes from mathematics: ∃, ∎, theorems, numbered statements, construction lines.
+- **Borrow nothing.** No school colors, crests, seals, Latin, roman-numeral dates or "EST." lines. Every motif comes from mathematics: Σ, ∎, theorems, numbered statements, construction lines.
 - **Monochrome first.** A screen is `paper` and `ink`. `pencil` is the one color, used the way a grader uses a red pencil: small, rare, meaningful. The six rank hues are the only other colors, and only for rank marks and profile accents.
 - **Printed, not rendered.** No gradients, glass, glow or blur on UI. Separate with `hairline` rules and space.
 - **Soft corners, one shape language.** Buttons, inputs and cards use `r-md` (16px). Chips and tags use `r-pill`. `r-sm` (10px) only for a control nested inside an `r-md` frame. Avatars stay `radius-full`. Rules, tables and full-bleed sheets stay square.
@@ -60,11 +60,13 @@ Do: left-aligned asymmetric grids; numbered statements (Theorem 1, 2, 3) instead
 
 ## Logo
 
-- The mark is **∃∎**: a mirrored Bodoni E on an ink square, with a red-pencil ∎. ∃ ("there exists") opens a proof; ∎ closes it. The E also reads as Erudent's initial.
-- `erudent-mark.svg` (64px and up) carries faint construction lines — baseline, cap height, mean line, a compass circle — like a type specimen. `erudent-mark-small.svg` (below 64px) drops them.
-- Header: the mark plus live "Erudent" in Archivo 800. The lockup and wordmark SVGs (`erudent-lockup-*`, `erudent-wordmark-*`) stay out of the UI until they're redrawn in Archivo.
-- Never recolor, rotate, outline or add effects. Per-file usage is in the Logos group.
+- The mark is **Σ**: four even strokes, with the bottom bar (the line under the sum) in the red accent. The sum of what you know.
+- In the UI it's the `Mark` component (`src/components/Mark.tsx`): it takes the text color and follows the theme. Header: the mark plus live "Erudent".
+- `erudent-mark.svg` is the app icon (Σ on an ink rounded square). `erudent-mark-small.svg` is the bare glyph in paper and red. Lockups and wordmarks set ERUDENT in Geist Medium, tracked 0.32em, outlined: `-paper` for dark backgrounds, `-ink` for light.
+- Favicon: `src/app/icon.svg`, plus `favicon.ico` (16/32/48) and `apple-icon.png` (180) rendered from it.
+- Rank badges (`public/images/badges/`): an engraved dial per rank. Each rank adds to it: more graduations, then a woven guilloché band, then outer rings and teeth. Centers run from a single point to Σ for Erudite.
+- Never recolor the bar, rotate, outline or add effects.
 
 ## Iconography
 
-- No icon set. Use words and mathematical glyphs: ∃ ∎ ✓ ✗ → · №.
+- No icon set. Use words and mathematical glyphs: Σ ∎ ✓ ✗ → · №.

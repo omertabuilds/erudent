@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import Mark from "@/components/Mark";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = {
@@ -49,9 +50,7 @@ export default async function Home() {
 
       <header className={`flex items-center justify-between py-5 md:py-7 ${edge}`}>
         <Link href="/" className="flex min-h-11 items-center gap-2.5">
-          <span aria-hidden="true" className="text-[22px] leading-none font-bold">
-            ∃
-          </span>
+          <Mark size={22} />
           <span className="text-[17px] leading-none font-semibold tracking-[-0.02em]">Erudent</span>
         </Link>
         <nav aria-label="Site">
