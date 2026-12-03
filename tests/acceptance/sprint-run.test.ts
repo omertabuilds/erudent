@@ -224,7 +224,7 @@ describe("backend client", () => {
     source("lib/sprint-client.ts");
     const callers = readdirSync(SRC, { recursive: true, encoding: "utf8" })
       .filter((f) => /\.tsx?$/.test(f))
-      .filter((f) => /functions\s*\.invoke\(|["']sprint_pace["']/.test(readFileSync(path(f), "utf8")))
+      .filter((f) => /functions\s*\.invoke\(\s*["']sprint["']|["']sprint_pace["']/.test(readFileSync(path(f), "utf8")))
       .filter((f) => f !== join("lib", "sprint-client.ts") && f !== join("lib", "erudent.ts"));
     expect(callers).toEqual([]);
   });

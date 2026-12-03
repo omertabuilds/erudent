@@ -1,21 +1,20 @@
-import Image from "next/image";
 import Link from "next/link";
 import type { MyPlayer, ProfileSummary, PublicPlayer, RecentMatch } from "@/lib/erudent";
 import { eloSeries, headToHead, nextRank, PLACEMENT, tierFromRankName, timeAgoLong, winRate } from "@/lib/profile";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import ProfileHeader, { type Viewer } from "@/components/ProfileHeader";
+import BannerImage from "@/components/BannerImage";
 import EloChart from "@/components/EloChart";
 import RecentDuels from "@/components/RecentDuels";
 
-const BANNER_FILES = ["rank-1-novice", "rank-2-apprentice", "rank-3-scholar", "rank-4-savant", "rank-5-sage", "rank-6-erudite"];
 const mono = "font-mono text-[10px] tracking-[0.14em] text-[#6e6a62] uppercase";
 const card = "rounded-(--radius-lg) border border-line p-5";
 const num = (n: number) => n.toLocaleString("en-US");
 const joinedFmt = new Intl.DateTimeFormat("en-US", { month: "short", year: "numeric", timeZone: "UTC" });
 
 /**
- * A player's public profile: the rank banner faded into the page, picture and handle over it,
+ * A player's public profile: their banner (or the rank's) faded into the page, picture and handle over it,
  * a mono stats row, then the Elo line and recent matches (left), mastery and head-to-head (right).
  */
 export default function ProfileView({
@@ -72,14 +71,7 @@ export default function ProfileView({
 
       <main className="flex-[1_0_auto]">
         <div aria-hidden="true" className="relative h-[260px] overflow-hidden md:h-[320px]">
-          <Image
-            src={`/images/banners/${BANNER_FILES[(ranked ? tier : 1) - 1]}.jpg`}
-            alt=""
-            fill
-            priority
-            sizes="100vw"
-            className="object-cover object-[50%_60%]"
-          />
+          <BannerImage custom={details?.banner_url} tier={ranked ? tier : 1} priority sizes="100vw" position="object-[50%_60%]" />
           <div className="absolute inset-0 bg-[linear-gradient(to_bottom,rgba(11,11,13,0.4)_0%,rgba(11,11,13,0)_25%,rgba(11,11,13,0.4)_55%,rgba(11,11,13,0.9)_82%,var(--bg)_100%)]" />
           <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(11,11,13,0.75)_0%,rgba(11,11,13,0)_45%)]" />
         </div>

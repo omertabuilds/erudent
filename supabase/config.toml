@@ -400,6 +400,9 @@ deno_version = 2
 [functions.sprint]
 verify_jwt = true
 
+[functions.moderate-media]
+verify_jwt = true
+
 [analytics]
 enabled = true
 port = 54327

@@ -1,8 +1,8 @@
-import Image from "next/image";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { api } from "@/lib/erudent";
 import EnterCodeLink from "@/components/EnterCodeLink";
+import Mark from "@/components/Mark";
 
 export const gutter = "px-[clamp(20px,4vw,56px)]";
 
@@ -39,7 +39,7 @@ export function SiteHeaderView({ state, current }: { state: HeaderState; current
   return (
     <header className={`relative z-10 flex items-center justify-between gap-2 py-5 sm:gap-3 ${gutter}`}>
       <Link href="/" className="flex flex-none items-center gap-2 sm:gap-3">
-        <Image src="/logos/erudent-mark-small.svg" alt="" width={36} height={36} className="block size-9" />
+        <Mark size={30} />
         <span className="text-[22px] leading-none font-extrabold tracking-[-0.02em] max-[359px]:sr-only">Erudent</span>
       </Link>
       <nav className="flex items-center sm:gap-2" aria-label="Site">

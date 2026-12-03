@@ -1,10 +1,11 @@
 import type { ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import Mark from "@/components/Mark";
 
 /**
  * The frame for sign-in and setup pages, like the landing: the mountain photograph behind,
- * scrim under the header, heavy fade at the foot; ∃ Erudent top-left; one centered 400px
+ * scrim under the header, heavy fade at the foot; Σ Erudent top-left; one centered 400px
  * panel. Always dark, since it sits on a night photograph. `aside` goes top-right (Sign out).
  */
 export default function AuthShell({ children, aside }: { children: ReactNode; aside?: ReactNode }) {
@@ -22,9 +23,7 @@ export default function AuthShell({ children, aside }: { children: ReactNode; as
 
       <header className="flex items-center justify-between px-4 py-5 md:px-12 md:py-7">
         <Link href="/" className="flex min-h-11 items-center gap-2.5">
-          <span aria-hidden="true" className="text-[22px] leading-none font-bold">
-            ∃
-          </span>
+          <Mark size={22} />
           <span className="text-[17px] leading-none font-semibold tracking-[-0.02em]">Erudent</span>
         </Link>
         {aside}

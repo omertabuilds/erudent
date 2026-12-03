@@ -1,23 +1,14 @@
 "use client";
 
 import { useId, useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import type { MyPlayer } from "@/lib/erudent";
 import { TIER_NAMES } from "@/lib/erudent";
 import RankBadge, { type Rank } from "@/components/RankBadge";
 import { CustomizePanel } from "@/components/ProfileBanner";
+import BannerImage from "@/components/BannerImage";
 
 export const PLACEMENT = 10;
-
-const BANNER_FILES = [
-  "rank-1-novice",
-  "rank-2-apprentice",
-  "rank-3-scholar",
-  "rank-4-savant",
-  "rank-5-sage",
-  "rank-6-erudite",
-];
 
 type Player = Pick<
   MyPlayer,
@@ -30,10 +21,14 @@ type Player = Pick<
   | "tagline"
   | "avatar_path"
   | "avatar_url"
+  | "banner_path"
+  | "banner_url"
+  | "avatar_review"
+  | "banner_review"
 >;
 
 /**
- * The /play banner: the rank's mountain art across the page, faded hard into bg at the
+ * The /play banner: your banner image (or the rank's mountain art) across the page, faded hard into bg at the
  * bottom and left. Picture, handle and badge on the left; numbers on the right.
  * `tier` is 1–6 once placed, 0 during placement (no ring, no badge, placement progress instead).
  * The pencil opens the customize panel (picture, match-card preset and accent, tagline) under it.
@@ -59,14 +54,7 @@ export default function LobbyBanner({
         aria-label={`@${player.username}`}
         className="relative h-[260px] overflow-hidden md:h-[300px]"
       >
-        <Image
-          src={`/images/banners/${BANNER_FILES[(ranked ? tier : 1) - 1]}.jpg`}
-          alt=""
-          fill
-          priority
-          sizes="100vw"
-          className="object-cover object-[50%_58%]"
-        />
+        <BannerImage custom={player.banner_url} tier={ranked ? tier : 1} priority sizes="100vw" position="object-[50%_58%]" />
         <div
           aria-hidden="true"
           className="absolute inset-0 bg-[linear-gradient(to_bottom,rgba(11,11,13,0.55)_0%,rgba(11,11,13,0)_22%,rgba(11,11,13,0.35)_52%,rgba(11,11,13,0.85)_78%,var(--bg)_100%)]"

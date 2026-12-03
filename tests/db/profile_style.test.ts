@@ -90,40 +90,32 @@ describe("profile style", () => {
 });
 
 describe("avatars", () => {
-  test("the bucket is public, 2 MB, images only", async () => {
+  // Since 20261203120000_moderated_media every picture goes through review: media.test.ts covers uploads.
+  test("the bucket is public, 4 MB, images and GIFs", async () => {
     const res = await db.query(`select public, file_size_limit, allowed_mime_types from storage.buckets where id = 'avatars'`);
-    expect(res.rows[0]).toEqual({ public: true, file_size_limit: 2097152, allowed_mime_types: ["image/jpeg", "image/png", "image/webp"] });
+    expect(res.rows[0]).toEqual({
+      public: true,
+      file_size_limit: 4194304,
+      allowed_mime_types: ["image/jpeg", "image/png", "image/webp", "image/gif"],
+    });
   });
 
-  test("you can upload only into your own folder", async () => {
-    await upload(me, `${me}/avatar-1.webp`);
+  test("players can't upload into avatars directly anymore", async () => {
+    await expect(upload(me, `${me}/avatar-1.webp`)).rejects.toThrow();
     await expect(upload(me, `${other}/avatar-1.webp`)).rejects.toThrow();
-    await expect(upload(me, `avatar-1.webp`)).rejects.toThrow();
   });
 
-  test("you can't see, replace or delete someone else's files", async () => {
-    await upload(other, `${other}/avatar-1.webp`);
+  test("you can't see or delete someone else's files", async () => {
+    await db.query(`insert into storage.objects (bucket_id, name, owner) values ('avatars', $1, $2)`, [`${other}/avatar-1.webp`, other]);
     expect(await asUser(db, me, `select name from storage.objects`)).toEqual([]);
-    expect(await asUser(db, me, `update storage.objects set name = name || 'x' returning name`)).toEqual([]);
     expect(await asUser(db, me, `delete from storage.objects returning name`)).toEqual([]);
     expect(await asUser(db, other, `delete from storage.objects returning name`)).toEqual([{ name: `${other}/avatar-1.webp` }]);
   });
 
-  test("set_avatar points at your own uploaded file, or clears it", async () => {
-    const path = `${me}/avatar-1.webp`;
-    await upload(me, path);
-    expect(await rpc(db, me, "set_avatar", [path])).toBe(path);
-    expect((await myPlayer(me)).avatar_path).toBe(path);
+  test("set_avatar only clears now", async () => {
+    await db.query(`update profiles set avatar_path = $2 where id = $1`, [me, `${me}/avatar-1.webp`]);
+    await expect(rpc(db, me, "set_avatar", [`${me}/avatar-1.webp`])).rejects.toThrow("media_needs_review");
     expect(await rpc(db, me, "set_avatar", [null])).toBeNull();
     expect((await myPlayer(me)).avatar_path).toBeNull();
-  });
-
-  test("set_avatar rejects other folders, odd paths and missing files", async () => {
-    await upload(other, `${other}/avatar-1.webp`);
-    await expect(rpc(db, me, "set_avatar", [`${other}/avatar-1.webp`])).rejects.toThrow("avatar_path_invalid");
-    await expect(rpc(db, me, "set_avatar", [`${me}/../${other}/avatar-1.webp`])).rejects.toThrow("avatar_path_invalid");
-    await expect(rpc(db, me, "set_avatar", [`${me}/sub/avatar.webp`])).rejects.toThrow("avatar_path_invalid");
-    await expect(rpc(db, me, "set_avatar", [`https://example.com/x.png`])).rejects.toThrow("avatar_path_invalid");
-    await expect(rpc(db, me, "set_avatar", [`${me}/avatar-2.webp`])).rejects.toThrow("avatar_missing");
   });
 });

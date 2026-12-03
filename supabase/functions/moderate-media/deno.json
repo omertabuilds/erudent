@@ -1,0 +1,8 @@
+{
+  "imports": {
+    "@/lib/media-frames": "../../../src/lib/media-frames.ts",
+    "omggif": "npm:omggif@1.0.10",
+    "fast-png": "npm:fast-png@6.4.0",
+    "@supabase/supabase-js": "npm:@supabase/supabase-js@2.119.0"
+  }
+}

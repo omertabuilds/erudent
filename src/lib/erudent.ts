@@ -23,6 +23,8 @@ export type MatchQuestion = {
 /** Public profile style get_match adds to each player, for the duel screen's player cards. */
 export type MatchCard = Pick<ProfileStyle, "banner" | "accent"> & {
   avatar_path: string | null;
+  /** A reviewed custom banner in the "banners" bucket, or null for the rank banner. */
+  banner_path?: string | null;
   wins: number;
   losses: number;
   draws: number;
@@ -107,11 +109,23 @@ export type MyPlayer = ProfileStyle & {
   avatar_path: string | null;
   /** Public URL built from avatar_path. */
   avatar_url: string | null;
+  /** Storage path in the "banners" bucket, or null for the rank banner. */
+  banner_path: string | null;
+  banner_url: string | null;
+  /** Your latest upload of each kind, as only you see it: waiting for review, turned down today, or null. */
+  avatar_review: MediaReviewState;
+  banner_review: MediaReviewState;
 };
 
-/** Public URL of a file in the avatars bucket. */
-export const avatarUrl = (sb: SupabaseClient, path: string | null) =>
-  path ? sb.storage.from("avatars").getPublicUrl(path).data.publicUrl : null;
+/** Profile media that goes through review (lib/media.ts). */
+export type MediaKind = "avatar" | "banner";
+export type MediaReviewState = "pending" | "rejected" | null;
+
+/** Public URL of a reviewed file: pictures in "avatars", banners in "banners". */
+export const mediaUrl = (sb: SupabaseClient, kind: MediaKind, path: string | null | undefined) =>
+  path ? sb.storage.from(kind === "avatar" ? "avatars" : "banners").getPublicUrl(path).data.publicUrl : null;
+export const avatarUrl = (sb: SupabaseClient, path: string | null) => mediaUrl(sb, "avatar", path);
+export const bannerUrl = (sb: SupabaseClient, path: string | null | undefined) => mediaUrl(sb, "banner", path);
 
 export type ProfileSummary = {
   username: string;
@@ -132,6 +146,8 @@ export type PublicPlayer = {
   tagline: string | null;
   avatar_path: string | null;
   avatar_url: string | null;
+  banner_path: string | null;
+  banner_url: string | null;
 };
 
 export type RecentMatch = {
@@ -260,14 +276,17 @@ export const api = {
   hasAccess: (sb: SupabaseClient) => call<boolean>(sb, "has_access"),
   /** Signed in. Null if you haven't made a profile yet. */
   myPlayer: async (sb: SupabaseClient): Promise<MyPlayer | null> => {
-    const p = (await call<Omit<MyPlayer, "avatar_url">[]>(sb, "my_player"))[0];
-    return p ? { ...p, avatar_url: avatarUrl(sb, p.avatar_path) } : null;
+    const p = (await call<Omit<MyPlayer, "avatar_url" | "banner_url">[]>(sb, "my_player"))[0];
+    return p ? { ...p, avatar_url: avatarUrl(sb, p.avatar_path), banner_url: bannerUrl(sb, p.banner_path) } : null;
   },
   /** Signed in. Saves banner, accent and tagline together. Trims the tagline; empty → null. */
   updateProfileStyle: (sb: SupabaseClient, style: ProfileStyle) =>
     call<ProfileStyle>(sb, "update_profile_style", { p_banner: style.banner, p_accent: style.accent, p_tagline: style.tagline }),
-  /** Signed in. A file you've uploaded to avatars/<your id>/, or null to go back to the initial. */
-  setAvatar: (sb: SupabaseClient, path: string | null) => call<string | null>(sb, "set_avatar", { p_path: path }),
+  /** Signed in. Opens a review for a file you've uploaded to media-pending/<your id>/. Returns its id. */
+  submitMedia: (sb: SupabaseClient, kind: MediaKind, path: string, mime: string) =>
+    call<string>(sb, "submit_media", { p_kind: kind, p_path: path, p_mime: mime }),
+  /** Signed in. Back to the initial picture or the rank banner; drops a pending upload of that kind. */
+  clearProfileMedia: (sb: SupabaseClient, kind: MediaKind) => call<void>(sb, "clear_profile_media", { p_kind: kind }),
   createProfile: (sb: SupabaseClient, username: string, birthDate: string) =>
     call(sb, "create_profile", { p_username: username, p_birth_date: birthDate }),
   joinQueue: (sb: SupabaseClient) => call<string | null>(sb, "join_queue"),
@@ -307,10 +326,14 @@ export const api = {
     if (names.length === 0) return [];
     const { data, error } = await sb
       .from("profiles")
-      .select("username, elo, matches_played, tagline, avatar_path")
+      .select("username, elo, matches_played, tagline, avatar_path, banner_path")
       .in("username", names);
     if (error) throw new Error(error.message);
-    return (data as Omit<PublicPlayer, "avatar_url">[]).map((p) => ({ ...p, avatar_url: avatarUrl(sb, p.avatar_path) }));
+    return (data as Omit<PublicPlayer, "avatar_url" | "banner_url">[]).map((p) => ({
+      ...p,
+      avatar_url: avatarUrl(sb, p.avatar_path),
+      banner_url: bannerUrl(sb, p.banner_path),
+    }));
   },
   /** Last 10 finished duels, newest first. Works signed out. */
   recentMatches: (sb: SupabaseClient, username: string) =>
@@ -402,16 +425,23 @@ export function friendlyError(e: unknown): string {
     invalid_banner: "Pick one of the four banners.",
     invalid_accent: "Pick one of the accents.",
     invalid_preset: "Pick Zetamac or custom.",
-    // Profile pictures. avatar_* codes come from the browser (lib/avatar.ts) or set_avatar;
-    // the rest are Storage's own messages.
-    avatar_too_big: "That picture is over 2 MB. Pick a smaller one.",
-    "exceeded the maximum allowed size": "That picture is over 2 MB. Pick a smaller one.",
-    avatar_wrong_type: "Use a JPEG, PNG or WebP picture.",
-    "mime type": "Use a JPEG, PNG or WebP picture.",
-    avatar_unreadable: "Couldn't read that picture. Try another.",
-    avatar_path_invalid: "Couldn't save that picture. Try again.",
-    avatar_missing: "Couldn't save that picture. Try again.",
-    avatar_upload_failed: "Couldn't upload that picture. Try again.",
+    // Pictures and banners. media_* codes come from the browser (lib/media.ts) or the database;
+    // the rest are Storage's own messages. Longer codes first: the first match wins.
+    media_gif_too_big_avatar: "That GIF is over 4 MB. Pick a smaller one.",
+    media_gif_too_big_banner: "That GIF is over 8 MB. Pick a smaller one.",
+    media_gif_too_large: "That GIF is over 2048 pixels on a side. Pick a smaller one.",
+    media_too_big: "That picture is over 15 MB. Pick a smaller one.",
+    "exceeded the maximum allowed size": "That file is too big. Pick a smaller one.",
+    media_wrong_type: "Use a JPEG, PNG, WebP or GIF.",
+    "mime type": "Use a JPEG, PNG, WebP or GIF.",
+    media_unreadable: "Couldn't read that file. Try another.",
+    media_blocked: "Too many uploads were turned down today. Try again tomorrow.",
+    media_superseded: "A newer upload replaced that one.",
+    media_needs_review: "Upload the picture again so it can be checked.",
+    media_path_invalid: "Couldn't save that file. Try again.",
+    media_missing: "Couldn't save that file. Try again.",
+    media_invalid_kind: "Couldn't save that file. Try again.",
+    media_upload_failed: "Couldn't upload that file. Try again.",
   };
   for (const [code, text] of Object.entries(known)) if (msg.includes(code)) return text;
   return "Something went wrong. Try again.";

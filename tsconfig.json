@@ -23,5 +23,5 @@
     }
   },
   "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts"],
-  "exclude": ["node_modules", "supabase/functions/sprint/index.ts"]
+  "exclude": ["node_modules", "supabase/functions/sprint/index.ts", "supabase/functions/moderate-media/index.ts"]
 }
