@@ -129,6 +129,144 @@ Routes that render the shared header, the footer or the layout shell. #100 and #
 - **Rule:** "The mark is Σ: four even strokes, with the bottom bar in the red accent"; it takes the text color and follows the theme. `Mark` fills the glyph with `currentColor` and the bar with the accent red. It is not rotated, outlined or recoloured, and has no effects. It conforms.
 - **Fix:** None needed.
 
+## Landing (/)
+
+Files: `src/app/page.tsx`. It reuses `Mark` and does not use `SiteHeader` or `SiteFooter`.
+
+- **P1** The kicker "NOW OPEN" is mono, 12px, tracking 0.14em (`src/app/page.tsx:70`). See S3 and S6.
+  - Fix: Use the 13px, 600, 0.08em kicker in `text-ink-muted`, with no `font-mono`, in `src/app/page.tsx`.
+- **P1** A radial dark pool sits behind the hero copy (`src/app/page.tsx:66-69`). Same glow treatment as S7. The top scrim and bottom fade are image treatment and are left alone.
+  - Fix: Delete the pool div in `src/app/page.tsx`. If the copy needs contrast, darken the photo scrim instead.
+- **P2** The hero is centered (`items-center text-center`, `src/app/page.tsx:63`). The spec allows a centered hero, so this conforms. The header and footer use their own gutter (`edge`). See S8.
+  - Fix: Keep the hero centered. Use the shared gutter from S8 for `edge` in `src/app/page.tsx:11`.
+- **P2** Raw colours: `text-[#b3afa6]` on the lede (`src/app/page.tsx:74`) and `rgba(11,11,13,0.55)` in the pool. See S1.
+  - Fix: Replace `text-[#b3afa6]` with `text-ink-muted` in `src/app/page.tsx`.
+- **P2** The page carries its own header and footer markup instead of `SiteHeader` and `SiteFooter`. The header has one link and no hairline; the footer holds a domain and a tagline. See S4 and S5. Always dark is deliberate.
+  - Fix: Keep the custom header over the photo, but use the 800 wordmark from `SiteHeader` (S4) in `src/app/page.tsx:52-55`. Reuse `SiteFooter` for the foot.
+- **P2** The primary button uses `bg-text text-bg`, an 8px radius and 46px height (`src/app/page.tsx:14-15`). See S2 and S6.
+  - Fix: Use `bg-ink text-on-ink rounded-(--r-md) font-bold` in `src/app/page.tsx`.
+- **P3** The footer line "Math first. Code, medicine and physics next." is roadmap copy, not a fact about today's product.
+  - Fix: Remove the second `<span>` in `src/app/page.tsx:85`.
+
+Sideways scroll: 768 and 320, read from code, not verified in a browser. No fixed widths on content. The 840px pool is absolute but the root has `overflow-hidden`, so it is clipped. The h1 is `clamp(40px,8vw,64px)` with `text-balance`, and the footer is `flex-wrap`. No sideways scroll expected at either width.
+
+TODO screenshots: docs/ui-audit/landing-1440-dark.png, docs/ui-audit/landing-1440-light.png, docs/ui-audit/landing-390-dark.png, docs/ui-audit/landing-390-light.png (the page is always dark, so the light pair should match the dark pair).
+
+## /login
+
+Files: `src/app/login/page.tsx`, `src/components/GoogleSignIn.tsx`, `src/components/AuthShell.tsx`. Past reference only: `docs/screenshots/auth-ui/`.
+
+- **P1** The label "Sign in" uses `authLabel` (mono, 11px) at `src/app/login/page.tsx:13`. See S6.
+  - Fix: Rewrite `authLabel` in `src/components/ui.ts` as in S6.
+- **P1** The panel is glass with blur and a gradient pool behind it (`src/components/AuthShell.tsx:35-39`). See S7.
+  - Fix: Apply the S7 fix in `src/components/AuthShell.tsx`.
+- **P2** The heading "There exists a faster solver than you. Find out who." is set with `authTitle` (30px, 600, -0.045em). See S9. At 400px wide it wraps to four or five lines.
+  - Fix: Apply the S9 fix to `authTitle` and shorten the heading to "Sign in to play." in `src/app/login/page.tsx:14`.
+- **P2** The body line uses raw `text-[#b3afa6]` (`src/app/login/page.tsx:15`). See S1.
+  - Fix: Use `text-ink-muted` in `src/app/login/page.tsx`.
+- **P2** The Google button shows a bare "G" letter as a logo (`src/components/GoogleSignIn.tsx:29-31`). It is not the Google mark.
+  - Fix: Use the official "G" SVG in `src/components/GoogleSignIn.tsx`, or drop the letter and keep the text.
+- **P3** The panel note uses `border-line` and `authNote` (`src/app/login/page.tsx:19`). See S1 and S9.
+  - Fix: Use `border-hairline` and `caption` in `src/app/login/page.tsx`.
+
+Sideways scroll: 768 and 320, read from code, not verified in a browser. The panel is `w-full max-w-[400px]` inside `px-4`. The 720px pool is absolute and clipped by the shell's `overflow-hidden`. The button text "Continue with Google" fits in 288px. No sideways scroll expected at either width.
+
+TODO screenshots: docs/ui-audit/login-1440-dark.png, docs/ui-audit/login-1440-light.png, docs/ui-audit/login-390-dark.png, docs/ui-audit/login-390-light.png (AuthShell is always dark).
+
+## /onboarding
+
+Files: `src/app/onboarding/page.tsx`, `src/components/OnboardingForm.tsx`, `src/components/UsernameField.tsx`, `src/components/AuthShell.tsx` (`Steps`, `SignOutButton`).
+
+- **P1** Mono labels with numbered steps ("01 Username", "02 Birth date") and a mono counter (`src/components/UsernameField.tsx:90-96`, `src/components/OnboardingForm.tsx:46-48`). See S6. The numbers are decoration; the form has two fields.
+  - Fix: Apply S6 to `authLabel`. Remove the `step` prop and the number `<span>`s in `UsernameField.tsx` and `OnboardingForm.tsx`.
+- **P1** `NamePreview` uses a mono 10px uppercase line "Unranked · 10 placement duels" (`src/components/OnboardingForm.tsx:87`). See S3.
+  - Fix: Use `caption` for that line in `src/components/OnboardingForm.tsx`, and reuse `Avatar` for the circle.
+- **P2** `Steps` segments are `rounded-full` with raw `#2c2c33` (`src/components/AuthShell.tsx:64`). See S7. The first of three segments is always filled, so the bar starts at 1/3 before the player has acted.
+  - Fix: Apply the S7 step-bar fix. Start `done` at 0 in `src/components/OnboardingForm.tsx:35`.
+- **P2** The status "✓ Available" and the "✗" error prefix are glyph characters, and the green is `--rank-2-text` (`src/components/UsernameField.tsx:115-120`). The glyphs are text, not emoji, but the green borrows a rank colour.
+  - Fix: Show "Available" in `text-ink` and the error in `text-pencil`, without glyphs, in `src/components/UsernameField.tsx`.
+- **P2** The date input is forced `scheme-dark` (`src/components/OnboardingForm.tsx:52`) and `authField` uses raw hex. See S6.
+  - Fix: Keep `scheme-dark` (the shell is always dark). Apply the S6 `authField` fix.
+- **P3** The submit button reads "Start", which says little.
+  - Fix: Rename it to "Save and play" in `src/components/OnboardingForm.tsx:63`.
+
+Sideways scroll: 768 and 320, read from code, not verified in a browser. Inputs are `w-full min-w-0`. The preview name is `truncate` inside `min-w-0`. The username label row is a flex row with `gap-4` and short text. The panel is capped at 400px. No sideways scroll expected at either width.
+
+TODO screenshots: docs/ui-audit/onboarding-1440-dark.png, docs/ui-audit/onboarding-1440-light.png, docs/ui-audit/onboarding-390-dark.png, docs/ui-audit/onboarding-390-light.png (AuthShell is always dark).
+
+## /onboarding/rename
+
+Files: `src/app/onboarding/rename/page.tsx`, `src/components/RenameForm.tsx`, `src/components/UsernameField.tsx`, `src/components/AuthShell.tsx`.
+
+- **P1** Same mono label and "01" step prefix as the onboarding page, on a single-field form where "01" numbers nothing (`src/components/RenameForm.tsx:35`, `src/components/RenameForm.tsx:57`). See S6.
+  - Fix: Drop `step="01"` in `src/components/RenameForm.tsx:35`. Apply S6 to `authLabel`.
+- **P2** The kicker "New username" and the field label "New username" repeat on one screen (`src/components/RenameForm.tsx:35`, `src/components/RenameForm.tsx:57`).
+  - Fix: Remove the kicker `<p>` in `RenameView` in `src/components/RenameForm.tsx`.
+- **P2** The explanation uses raw `text-[#b3afa6]` (`src/components/RenameForm.tsx:59`). See S1.
+  - Fix: Use `text-ink-muted` in `src/components/RenameForm.tsx`.
+- **P2** The copy "doesn't fit our naming rules" does not say which rule the name broke.
+  - Fix: Link "naming rules" to `/rules` in `src/components/RenameForm.tsx`, or show the reason if the RPC returns one.
+- **P3** The only exit is Sign out, and there is no progress bar, unlike onboarding. Consistent with a one-step form.
+  - Fix: None needed.
+
+Sideways scroll: 768 and 320, read from code, not verified in a browser. The old username is `break-all`, so a 20-character name wraps. Fields are `w-full min-w-0` and the panel is capped at 400px. No sideways scroll expected at either width.
+
+TODO screenshots: docs/ui-audit/onboarding-rename-1440-dark.png, docs/ui-audit/onboarding-rename-1440-light.png, docs/ui-audit/onboarding-rename-390-dark.png, docs/ui-audit/onboarding-rename-390-light.png (AuthShell is always dark).
+
+## /rules
+
+Files: `src/app/rules/page.tsx`. It uses `SiteHeader`, `SiteFooter` and `RankBadge`. See S4 and S5.
+
+- **P1** Mono is used for the page kicker, every section title, the rank ranges and the inline answer examples (`src/app/rules/page.tsx:21`, `27`, `41`, `72`). See S3.
+  - Fix: Make section titles the 15px 600 label in `text-ink` and the kicker the 13px kicker. Set ranges in the UI face with `tabular-nums`. Drop mono from `code` and use `bg-sunken`.
+- **P1** The ranks list uses `rounded-(--radius-lg)` and `border-line` (`src/app/rules/page.tsx:65`). See S1 and S2. The hairline-separated rows are correct.
+  - Fix: Use `rounded-(--r-md)` and `border-hairline` in `src/app/rules/page.tsx`.
+- **P2** The body colour is raw `text-[#d6d2c9]` (`src/app/rules/page.tsx:30`). See S1.
+  - Fix: Use `text-ink`, and `text-ink-muted` for secondary lines.
+- **P2** The h1 is 40px/44px, 600, tracking -0.045em (`src/app/rules/page.tsx:42`). See S9.
+  - Fix: Use the spec page-title step and weight in `src/app/rules/page.tsx`.
+- **P2** Twelve sections sit in one 680px column with no index; only `#ranks` has an anchor.
+  - Fix: Add a short list of anchors under the h1 in `src/app/rules/page.tsx`, or merge the one-line sections (Friend duels, Practice, Disconnects) into "The duel".
+- **P3** The comment on `Rule` still says "A mono section label" (`src/app/rules/page.tsx:23`).
+  - Fix: Update the comment with the P1 fix.
+
+Sideways scroll: 768 and 320, read from code, not verified in a browser. The column is `max-w-[680px]` with `px-4`. Rank rows are `flex` with an `ml-auto` range. The longest, "1100 to 1299", plus badge and name should fit in 288px, but it is the tightest row on the page. Inline `code` is short. No sideways scroll expected at either width.
+
+TODO screenshots: docs/ui-audit/rules-1440-dark.png, docs/ui-audit/rules-1440-light.png, docs/ui-audit/rules-390-dark.png, docs/ui-audit/rules-390-light.png.
+
+## 404 (src/app/not-found.tsx)
+
+Files: `src/app/not-found.tsx`, `src/components/StatusPage.tsx`.
+
+- **P1** The status code "404" is set in mono (`src/components/StatusPage.tsx:9`). See S6.
+  - Fix: Apply the S6 StatusPage fix in `src/components/StatusPage.tsx`: kicker style plus `tabular-nums`.
+- **P2** Mark, code, line and button are all centered (`src/components/StatusPage.tsx:7`). See S8.
+  - Fix: Apply the S8 fix, or record the one-screen exception in the design system.
+- **P2** The button says "Back to Play" and goes to /play, which sends signed-out visitors to /login.
+  - Fix: Link to `/` for signed-out visitors in `src/components/StatusPage.tsx`, or label it "Go home" and link to `/`.
+- **P3** The heading is 22px with -0.03em tracking. See S9.
+  - Fix: Apply the S9 fix in `src/components/StatusPage.tsx`.
+
+Sideways scroll: 768 and 320, read from code, not verified in a browser. A single column with `px-4`, `text-balance` on the line and a 64px mark. No fixed widths. No sideways scroll expected at either width.
+
+TODO screenshots: docs/ui-audit/404-1440-dark.png, docs/ui-audit/404-1440-light.png, docs/ui-audit/404-390-dark.png, docs/ui-audit/404-390-light.png.
+
+## Error page (src/app/error.tsx)
+
+Files: `src/app/error.tsx`, `src/components/StatusPage.tsx`.
+
+- **P1** The code "ERROR" is shown in mono, 11px, tracked (`src/components/StatusPage.tsx:9`, passed from `src/app/error.tsx:11`). See S6. It also repeats the line below it.
+  - Fix: Drop `code="ERROR"` in `src/app/error.tsx`.
+- **P1** There is no retry. `Error` ignores the `reset` prop from Next, and the only button goes to /play, which may be the page that failed (`src/app/error.tsx:7`, `src/components/StatusPage.tsx:11-16`).
+  - Fix: Take `reset` in `src/app/error.tsx` and add a "Try again" button that calls it. Give `StatusPage` an optional `action` prop.
+- **P2** The `digest` is received and only logged, so the player has no reference to give support.
+  - Fix: Show `error.digest` as a `caption` line in `src/app/error.tsx` when present.
+- **P2** Same centered layout and button styling as the 404 page. See S6 and S8.
+  - Fix: Apply the S6 and S8 fixes.
+
+Sideways scroll: 768 and 320, read from code, not verified in a browser. The same single column as the 404 page, with no fixed widths and no long unbroken strings. A digest line, once added, should use `break-all`. No sideways scroll expected at either width.
+
+TODO screenshots: docs/ui-audit/error-1440-dark.png, docs/ui-audit/error-1440-light.png, docs/ui-audit/error-390-dark.png, docs/ui-audit/error-390-light.png.
 ## Lobby (`/play`)
 
 Read `src/app/play/page.tsx`, `src/components/Lobby.tsx`, `LobbyBanner.tsx`, `QueueWarmup.tsx`, `EnterCodeLink.tsx` and `SprintLobby.tsx`. Clean: no emoji, no filler stats, no generic copy, and `QueueWarmup.tsx` and `EnterCodeLink.tsx` have no hits on any grep. S3 (font family) and S6 (mono labels, raw hex) apply here, as do S2 (radius) and S4 and S5 (header and footer).
