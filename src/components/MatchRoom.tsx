@@ -31,7 +31,7 @@ function formatClock(ms: number) {
 const pts = (n: number) => `${n} ${n === 1 ? "PT" : "PTS"}`;
 
 
-// Shared styles (design system: dark surfaces, hairlines, Geist Mono for numbers and labels).
+// Shared styles (design system: dark surfaces, hairlines, Archivo with tabular figures for numbers and labels).
 const mono = "font-mono text-[11px] tracking-[0.12em] uppercase";
 const card = "rounded-(--radius-lg) border border-line bg-surface/92";
 const primary =

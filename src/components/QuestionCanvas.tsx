@@ -6,7 +6,7 @@ import { useEffect, useRef } from "react";
 /**
  * Draws the question as an image instead of text, so it can't be
  * copied, selected or pasted into another tool during ranked play.
- * Set in Geist Mono, in text, at `size` px on 1.55 line height (the duel's prompt).
+ * Set in Archivo, in text, at `size` px on 1.55 line height (the duel's prompt).
  */
 export default function QuestionCanvas({ text, size = 22 }: { text: string; size?: number }) {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -16,7 +16,7 @@ export default function QuestionCanvas({ text, size = 22 }: { text: string; size
     const LINE_HEIGHT = Math.round(size * 1.55);
     const canvas = ref.current;
     if (!canvas) return;
-    let ready = false; // nothing is drawn until Geist Mono has loaded
+    let ready = false; // nothing is drawn until Archivo has loaded
     let cancelled = false;
 
     const draw = () => {
@@ -25,7 +25,7 @@ export default function QuestionCanvas({ text, size = 22 }: { text: string; size
       if (!ctx) return;
       const dpr = window.devicePixelRatio || 1;
       const width = canvas.parentElement?.clientWidth ?? 600;
-      // font-mono on the canvas resolves to the Geist Mono family next/font loaded.
+      // font-mono on the canvas resolves to the Archivo family next/font loaded.
       const style = getComputedStyle(canvas);
       const font = `${FONT_SIZE}px ${style.fontFamily}`;
       ctx.font = font;

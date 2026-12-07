@@ -85,19 +85,43 @@
   --space-16: 64px;
   --space-32: 128px;
 
-  --radius-sm: 4px;   /* badges, tags */
-  --radius-md: 8px;   /* buttons, inputs */
-  --radius-lg: 10px;  /* cards, panels */
-  --radius-xl: 12px;  /* large media, avatar frames */
+  /* Soft corners: buttons, inputs and cards 16px; nested controls 10px; chips pill; avatars full. */
+  --radius-sm: 10px;
+  --radius-md: 16px;
   --radius-pill: 999px;
-  --radius-none: 0px;
   --radius-full: 9999px;
+  --radius-none: 0px;
   /* Aliases (older names) */
-  --r-sm: var(--radius-lg);
+  --radius-lg: var(--radius-md);
+  --radius-xl: var(--radius-md);
+  --r-sm: var(--radius-sm);
   --r-md: var(--radius-md);
   --r-pill: var(--radius-pill);
 
-  /* Geist and Geist Mono, loaded in layout.tsx */
-  --font-sans: var(--font-geist), "Geist", system-ui, sans-serif;
-  --font-mono: var(--font-geist-mono), "Geist Mono", ui-monospace, monospace;
+  /* Type scale (Archivo) */
+  --type-hero: clamp(52px, 8vw, 104px);
+  --type-hero-leading: 0.95;
+  --type-hero-tracking: -0.04em;
+  --type-section: clamp(36px, 5vw, 56px);
+  --type-section-leading: 1;
+  --type-section-tracking: -0.03em;
+  --type-card: 28px;
+  --type-card-leading: 1.1;
+  --type-card-tracking: -0.02em;
+  --type-lede: 19px;
+  --type-lede-leading: 29px;
+  --type-lede-tracking: 0;
+  --type-body: 17px;
+  --type-body-leading: 26px;
+  --type-body-tracking: 0;
+  --type-label: 15px;
+  --type-label-leading: 20px;
+  --type-label-tracking: 0;
+  --type-caption: 13px;
+  --type-caption-leading: 18px;
+  --type-caption-tracking: 0;
+
+  /* Archivo, loaded with next/font in layout.tsx. Numbers use it too, never a mono face. */
+  --font-sans: var(--font-archivo, "Archivo"), "Helvetica Neue", Arial, sans-serif;
+  --font-mono: var(--font-sans);
 }
