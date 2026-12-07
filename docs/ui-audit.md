@@ -129,6 +129,184 @@ Routes that render the shared header, the footer or the layout shell. #100 and #
 - **Rule:** "The mark is Σ: four even strokes, with the bottom bar in the red accent"; it takes the text color and follows the theme. `Mark` fills the glyph with `currentColor` and the bar with the accent red. It is not rotated, outlined or recoloured, and has no effects. It conforms.
 - **Fix:** None needed.
 
+## Lobby (`/play`)
+
+Read `src/app/play/page.tsx`, `src/components/Lobby.tsx`, `LobbyBanner.tsx`, `QueueWarmup.tsx`, `EnterCodeLink.tsx` and `SprintLobby.tsx`. Clean: no emoji, no filler stats, no generic copy, and `QueueWarmup.tsx` and `EnterCodeLink.tsx` have no hits on any grep. S3 (font family) and S6 (mono labels, raw hex) apply here, as do S2 (radius) and S4 and S5 (header and footer).
+
+### L1. Mono labels and a coloured-dot status pill
+
+- **Rank:** high
+- **Where:** `src/app/play/page.tsx:18`, `src/app/play/page.tsx:54`, `src/app/play/page.tsx:108`, `src/components/Lobby.tsx:23`, `src/components/Lobby.tsx:153-156`, `src/components/Lobby.tsx:171`, `src/components/Lobby.tsx:197`, `src/components/SprintLobby.tsx:192-195`
+- **Rule:** "No mono." One family, Archivo. The lobby sets labels, the queue status, the invite code and the code input in `font-mono`. The searching state is a bordered pill with a red dot (`size-[7px] rounded-full bg-accent`) and all-caps text, which is the coloured-dot pill on the checklist.
+- **Fix:** Set labels to the 13px 600 kicker in `text-ink-muted`. Show queue status as a plain `caption` line in `text-ink-muted` with no dot. Use `tabular-nums` for the clock and the code, and drop `font-mono`.
+
+### L2. Raw hex and rgba in the lobby banner and controls
+
+- **Rank:** medium
+- **Where:** `src/components/LobbyBanner.tsx:60-73`, `src/components/LobbyBanner.tsx:100`, `src/components/Lobby.tsx:19`, `src/components/Lobby.tsx:153`, `src/app/play/page.tsx:53`
+- **Rule:** Token hygiene: no raw colours. Borders use a literal grey, muted text uses literal greys, and the banner scrims use literal `rgba` channels. The scrims are image treatment and can stay, but the literals in text and borders are UI.
+- **Fix:** Use `border-rule`, `text-ink-muted` and `text-ink` for borders and text. Express the scrim stops with a token colour and `color-mix`, not literal channels.
+
+### L3. Banner heading and layout
+
+- **Rank:** low
+- **Where:** `src/components/LobbyBanner.tsx:139-210`
+- **Rule:** Banner text is left-aligned over art and uses no glow or gradient text. The only hits are mono labels, covered by L1, and the rank ring (`rounded-full`), which is an avatar-style ring and conforms.
+- **Fix:** None needed.
+
+## Duel (`/match/[id]`)
+
+Read `src/app/match/[id]/page.tsx`, `src/components/MatchRoom.tsx`, `QuestionCanvas.tsx`, `Workspace.tsx` and `QuestionReport.tsx`. Clean: the `blur` hits in `MatchRoom.tsx` are `window` blur listeners for the anti-cheat check, not CSS, and there are no shadows, emoji or generic copy. `QuestionReport.tsx` has no hits. S3 and S6 apply, as do S2 and S8 (gutters, centered blocks).
+
+### D1. Mono face throughout the duel room
+
+- **Rank:** high
+- **Where:** `src/components/MatchRoom.tsx:35`, `src/components/MatchRoom.tsx:284`, `src/components/MatchRoom.tsx:314`, `src/components/MatchRoom.tsx:739-860`, `src/components/QuestionCanvas.tsx:28`, `src/components/QuestionCanvas.tsx:84`, `src/components/Workspace.tsx:30`
+- **Rule:** "No mono." One family, Archivo. The timer, scores, round labels, question labels and the workspace toolbar are all `font-mono`.
+- **Fix:** Use `tabular-nums` on Archivo for the timer and scores, and the 13px kicker for labels. Remove every `font-mono` in these three files.
+
+### D2. Literal greys and gradients in the duel room
+
+- **Rank:** medium
+- **Where:** `src/components/MatchRoom.tsx:40`, `src/components/MatchRoom.tsx:410`, `src/components/MatchRoom.tsx:450`, `src/components/MatchRoom.tsx:468`, `src/components/MatchRoom.tsx:729`, `src/components/Workspace.tsx:30`, `src/components/Workspace.tsx:60-104`
+- **Rule:** Token hygiene and "No gradients, glass, glow or blur on UI." Borders and text use literal hex greys, and gradients sit in the room and the workspace.
+- **Fix:** Use `border-rule`, `text-ink`, `text-ink-muted` and `border-hairline`. Replace the gradients with a flat `bg-surface` and a `hairline` rule, unless they are image scrims.
+
+### D3. Centered result and waiting states
+
+- **Rank:** low
+- **Where:** `src/components/MatchRoom.tsx:237`, `src/components/MatchRoom.tsx:282`, `src/components/MatchRoom.tsx:313`, `src/components/MatchRoom.tsx:792`, `src/components/MatchRoom.tsx:905`, `src/components/MatchRoom.tsx:1000`
+- **Rule:** "Centered-everything layouts." Waiting, countdown and result blocks are centered. They are single-purpose states, so this is mild.
+- **Fix:** Left-align result summaries on the grid and keep the countdown centered.
+
+## Practice (`/practice`)
+
+Read `src/app/practice/page.tsx` and `src/components/PracticeRoom.tsx`. The page file is clean. S3, S6 and S2 apply, as does S8 (gutters).
+
+### P1. Mono labels, literal greys and an off-token error colour
+
+- **Rank:** high
+- **Where:** `src/components/PracticeRoom.tsx:288`, `src/components/PracticeRoom.tsx:308`, `src/components/PracticeRoom.tsx:352`, `src/components/PracticeRoom.tsx:357-375`, `src/components/PracticeRoom.tsx:432-510`
+- **Rule:** "No mono." One family, Archivo. Labels, the streak, the timer and the stats are `font-mono`. Text and borders use literal hex greys, and one error uses a literal red.
+- **Fix:** Use the kicker for labels, `tabular-nums` for figures, `text-ink-muted`, `text-ink`, `border-rule` and `border-hairline`. Use `text-pencil` for the error.
+
+### P2. Round progress marks
+
+- **Rank:** low
+- **Where:** `src/components/PracticeRoom.tsx:295-298`, `src/components/PracticeRoom.tsx:485-486`
+- **Rule:** The `rounded-full` marks sit on a progress track and a bar. They are progress indicators, not coloured-dot pills, and conform.
+- **Fix:** None needed.
+
+## Sprint (`/sprint`)
+
+Read `src/app/sprint/page.tsx`, `src/components/SprintRoom.tsx` and `src/components/SprintResults.tsx`, covering both the in-run state and the results state. The page file has no hits. S3, S6 and S8 apply here.
+
+### R1. Mono kicker and centered in-run layout
+
+- **Rank:** medium
+- **Where:** `src/components/SprintRoom.tsx:271`, `src/components/SprintRoom.tsx:322`, `src/components/SprintRoom.tsx:359`, `src/components/SprintRoom.tsx:365`
+- **Rule:** "No mono." One family, Archivo. The header kicker is `font-mono` with 0.12em tracking, and the question, answer field and status are all centered.
+- **Fix:** Use the 13px 600 kicker (tracking 0.08em). Left-align the status text. A single centered question and answer field is allowed, so the field may stay centered.
+
+### R2. Sprint results are centered
+
+- **Rank:** medium
+- **Where:** `src/components/SprintResults.tsx:69`, `src/components/SprintResults.tsx:84`
+- **Rule:** "Centered-everything layouts." The results state centers the heading, the line and the stats `dl`. The figures are the run's own data, not filler.
+- **Fix:** Left-align the results block on the grid. Show the score as a card title (28px 800) and the stats as a `dl` with `caption` labels.
+
+### R3. Progress track
+
+- **Rank:** low
+- **Where:** `src/components/SprintRoom.tsx:307`
+- **Rule:** The `rounded-full` hit is a 4px progress track using `bg-surface-raised`. It conforms.
+- **Fix:** None needed.
+
+## Sprint history (`/sprint/history`)
+
+Read `src/app/sprint/history/page.tsx` and `src/components/SprintHistory.tsx`. Both are clean on every grep, apart from a dash in a table cell. No mono, no raw colours, no emoji. S5 (footer), S8 and S2 apply.
+
+### H1. Sprint history list
+
+- **Rank:** low
+- **Where:** `src/app/sprint/history/page.tsx:14`, `src/components/SprintHistory.tsx:49`
+- **Rule:** No finding. The title uses an em dash in metadata and a score cell uses a dash for unscored runs, which is plain text, not emoji.
+- **Fix:** None needed.
+
+## Rankings (`/rankings`)
+
+Read `src/app/rankings/page.tsx` and `src/components/RankBadge.tsx`. `RankBadge.tsx` is clean. S3, S6 and S4 (the header link) apply.
+
+### K1. Mono table and literal greys on the leaderboard
+
+- **Rank:** high
+- **Where:** `src/app/rankings/page.tsx:17`, `src/app/rankings/page.tsx:57`, `src/app/rankings/page.tsx:114`, `src/app/rankings/page.tsx:156-216`, `src/app/rankings/page.tsx:201`
+- **Rule:** "No mono." One family, Archivo. Place, record, Elo and the YOU tag are `font-mono`. Rows use literal hex greys and a literal highlight fill.
+- **Fix:** Use `tabular-nums` on Archivo for figures, the kicker for labels, `bg-sunken` for the highlighted row and `border-hairline` between rows.
+
+### K2. Podium cards: gradient fade
+
+- **Rank:** medium
+- **Where:** `src/app/rankings/page.tsx:147`, `src/app/rankings/page.tsx:165`, `src/app/rankings/page.tsx:183`
+- **Rule:** "No gradients, glass, glow or blur on UI." The podium card fades its art with a gradient into the surface. The round initial avatar is fine.
+- **Fix:** Replace the fade with a flat `bg-surface` panel and a `hairline` rule under the art. Keep the round avatar.
+
+### K3. Empty state is centered
+
+- **Rank:** low
+- **Where:** `src/app/rankings/page.tsx:69`
+- **Rule:** "Centered-everything layouts." The empty message is centered in a bordered box with `radius-lg`.
+- **Fix:** Left-align the message and use `rounded-(--r-md)` with `border-hairline`.
+
+## Profile (`/u/[username]`)
+
+Read `src/app/u/[username]/page.tsx`, `src/components/ProfileView.tsx`, `ProfileHeader.tsx`, `ProfileBanner.tsx`, `BannerImage.tsx`, `EloChart.tsx`, `MasteryMap.tsx`, `RecentDuels.tsx` and `Avatar.tsx`. Clean: `Avatar.tsx` (round on purpose, ink fill), `BannerImage.tsx` and the page file. S3, S6, S4 and S2 apply.
+
+### U1. Mono stats, chart labels and mastery map
+
+- **Rank:** high
+- **Where:** `src/components/ProfileView.tsx:11`, `src/components/ProfileView.tsx:93`, `src/components/ProfileView.tsx:132`, `src/components/EloChart.tsx:7`, `src/components/MasteryMap.tsx:16`, `src/components/MasteryMap.tsx:40`, `src/components/RecentDuels.tsx:16`, `src/components/RecentDuels.tsx:62-109`, `src/components/ProfileHeader.tsx:79`, `src/components/ProfileHeader.tsx:157`
+- **Rule:** "No mono." One family, Archivo. Every stat, chart axis, mastery row and duel row is `font-mono`, often in all caps with 0.12-0.14em tracking and 10-11px text.
+- **Fix:** Use `tabular-nums` on Archivo for figures and the 13px kicker for labels. Remove 10px and 11px mono text.
+
+### U2. Literal colours in profile surfaces
+
+- **Rank:** medium
+- **Where:** `src/components/ProfileHeader.tsx:14-16`, `src/components/ProfileHeader.tsx:87-88`, `src/components/RecentDuels.tsx:8-60`, `src/components/EloChart.tsx:60`, `src/components/ProfileView.tsx:142-144`
+- **Rule:** Token hygiene. Borders and text use literal hex greys, and one `rgba` fill sits behind a button. The panel uses `radius-lg`, which is not in the spec.
+- **Fix:** Use `border-rule`, `border-hairline`, `text-ink-muted`, `text-ink` and `bg-surface`. Use `rounded-(--r-md)` for panels.
+
+### U3. Gradient scrims over the profile banner
+
+- **Rank:** low
+- **Where:** `src/components/ProfileView.tsx:75-76`
+- **Rule:** Two linear gradients with `rgba` stops sit over the banner art. They are image treatment, as with the auth photo scrims in S7.
+- **Fix:** None needed. Express the stops with a token colour via `color-mix` when S1 lands.
+
+## Settings (`/settings`)
+
+Read `src/app/settings/page.tsx`, `src/components/settings/Appearance.tsx` and `src/components/settings/ProfileSettings.tsx`. All three are clean on every grep: no mono, no raw colours, no gradient, no emoji, no generic copy. S1 (tokens), S2 (radius) and S6 (field styles) apply wherever shared strings are used.
+
+### T1. Settings forms
+
+- **Rank:** low
+- **Where:** `src/app/settings/page.tsx:13`, `src/components/settings/Appearance.tsx`, `src/components/settings/ProfileSettings.tsx`
+- **Rule:** Conforms to the checklist as read. The theme toggle and profile form use shared classes, so they inherit S6 and S2.
+- **Fix:** None needed.
+
+## Screenshots
+
+Screenshots could not be captured: there is no browser in this environment. Nothing was run in a browser and no image files exist. TODO: capture each route at 1440 and 390 widths in dark and light themes, into `docs/ui-audit/` (create it then).
+
+- TODO `/play`: `docs/ui-audit/play-1440-dark.png`, `docs/ui-audit/play-1440-light.png`, `docs/ui-audit/play-390-dark.png`, `docs/ui-audit/play-390-light.png`
+- TODO `/match/[id]`: `docs/ui-audit/match-1440-dark.png`, `docs/ui-audit/match-1440-light.png`, `docs/ui-audit/match-390-dark.png`, `docs/ui-audit/match-390-light.png`
+- TODO `/practice`: `docs/ui-audit/practice-1440-dark.png`, `docs/ui-audit/practice-1440-light.png`, `docs/ui-audit/practice-390-dark.png`, `docs/ui-audit/practice-390-light.png`
+- TODO `/sprint`: `docs/ui-audit/sprint-1440-dark.png`, `docs/ui-audit/sprint-1440-light.png`, `docs/ui-audit/sprint-390-dark.png`, `docs/ui-audit/sprint-390-light.png`
+- TODO `/sprint/history`: `docs/ui-audit/sprint-history-1440-dark.png`, `docs/ui-audit/sprint-history-1440-light.png`, `docs/ui-audit/sprint-history-390-dark.png`, `docs/ui-audit/sprint-history-390-light.png`
+- TODO `/rankings`: `docs/ui-audit/rankings-1440-dark.png`, `docs/ui-audit/rankings-1440-light.png`, `docs/ui-audit/rankings-390-dark.png`, `docs/ui-audit/rankings-390-light.png`
+- TODO `/u/[username]`: `docs/ui-audit/profile-1440-dark.png`, `docs/ui-audit/profile-1440-light.png`, `docs/ui-audit/profile-390-dark.png`, `docs/ui-audit/profile-390-light.png`
+- TODO `/settings`: `docs/ui-audit/settings-1440-dark.png`, `docs/ui-audit/settings-1440-light.png`, `docs/ui-audit/settings-390-dark.png`, `docs/ui-audit/settings-390-light.png`
+
 ## Summary
 
 | Id  | Rank   | Area                      |
@@ -143,3 +321,35 @@ Routes that render the shared header, the footer or the layout shell. #100 and #
 | S8  | medium | Layout shell              |
 | S9  | low    | Type (scale)              |
 | S10 | low    | Mark                      |
+| L1  | high   | Lobby                     |
+| L2  | medium | Lobby                     |
+| L3  | low    | Lobby                     |
+| D1  | high   | Duel                      |
+| D2  | medium | Duel                      |
+| D3  | low    | Duel                      |
+| P1  | high   | Practice                  |
+| P2  | low    | Practice                  |
+| R1  | medium | Sprint                    |
+| R2  | medium | Sprint results            |
+| R3  | low    | Sprint                    |
+| H1  | low    | Sprint history            |
+| K1  | high   | Rankings                  |
+| K2  | medium | Rankings                  |
+| K3  | low    | Rankings                  |
+| U1  | high   | Profile                   |
+| U2  | medium | Profile                   |
+| U3  | low    | Profile                   |
+| T1  | low    | Settings                  |
+
+## Coverage
+
+- `/play`: section Lobby; findings L1, L2, L3.
+- `/match/[id]`: section Duel; findings D1, D2, D3.
+- `/practice`: section Practice; findings P1, P2.
+- `/sprint`: section Sprint; findings R1, R2, R3.
+- `/sprint/history`: section Sprint history; finding H1.
+- `/rankings`: section Rankings; findings K1, K2, K3.
+- `/u/[username]`: section Profile; findings U1, U2, U3.
+- `/settings`: section Settings; finding T1.
+
+Every page listed above is covered by its own section.
