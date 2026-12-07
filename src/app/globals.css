@@ -37,15 +37,64 @@
   --color-muted: var(--ink-muted);
   --color-line: var(--hairline);
 
-  /* Geist and Geist Mono, loaded in layout.tsx (see tokens.css) */
+  /* Archivo, loaded with next/font in layout.tsx (see tokens.css). font-mono renders Archivo too. */
   --font-ui: var(--font-sans);
-  --font-mono: var(--font-geist-mono), "Geist Mono", ui-monospace, monospace;
+  --font-mono: var(--font-sans);
+
+  /* Type scale: text-hero, text-section, text-card, text-lede, text-body, text-label, text-caption */
+  --text-hero: var(--type-hero);
+  --text-hero--line-height: var(--type-hero-leading);
+  --text-hero--letter-spacing: var(--type-hero-tracking);
+  --text-section: var(--type-section);
+  --text-section--line-height: var(--type-section-leading);
+  --text-section--letter-spacing: var(--type-section-tracking);
+  --text-card: var(--type-card);
+  --text-card--line-height: var(--type-card-leading);
+  --text-card--letter-spacing: var(--type-card-tracking);
+  --text-lede: var(--type-lede);
+  --text-lede--line-height: var(--type-lede-leading);
+  --text-lede--letter-spacing: var(--type-lede-tracking);
+  --text-body: var(--type-body);
+  --text-body--line-height: var(--type-body-leading);
+  --text-body--letter-spacing: var(--type-body-tracking);
+  --text-label: var(--type-label);
+  --text-label--line-height: var(--type-label-leading);
+  --text-label--letter-spacing: var(--type-label-tracking);
+  --text-caption: var(--type-caption);
+  --text-caption--line-height: var(--type-caption-leading);
+  --text-caption--letter-spacing: var(--type-caption-tracking);
 }
 
 body {
   background: var(--paper);
   color: var(--ink);
   font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
+}
+
+/* Base headings live in @layer base so Tailwind utilities on headings still win. */
+@layer base {
+  h1 {
+    font-size: var(--type-hero);
+    line-height: var(--type-hero-leading);
+    letter-spacing: var(--type-hero-tracking);
+    font-weight: 800;
+  }
+
+  h2 {
+    font-size: var(--type-section);
+    line-height: var(--type-section-leading);
+    letter-spacing: var(--type-section-tracking);
+    font-weight: 800;
+  }
+
+  h3 {
+    font-size: var(--type-card);
+    line-height: var(--type-card-leading);
+    letter-spacing: var(--type-card-tracking);
+    font-weight: 800;
+  }
 }
 
 :focus-visible {
