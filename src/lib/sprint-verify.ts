@@ -11,7 +11,8 @@
  *   - Forging clientMeta: tab switches, paste attempts and user agent are all self-reported.
  *   - Outside help: a calculator, a second device or another person.
  *   - Pacing just above the timing thresholds.
- *   - Short runs: under MIN_ANSWERS_FOR_PACE correct answers, the pace rule is skipped.
+ *   - Short runs: under MIN_ANSWERS_FOR_PACE correct answers, the pace and rhythm rules are skipped.
+ *   - A bot that adds jitter above the MIN_RHYTHM_SPREAD (0.08) spread still passes the rhythm rule.
  */
 
 import { generateSprintProblems, validateSprintSettings, type SprintProblem, type SprintSettings } from "./sprint";
@@ -22,6 +23,12 @@ export const MIN_LONG_ANSWER_MS = 150;
 export const MIN_MEDIAN_SOLVE_MS = 250;
 /** Fewer answers than this make the median too noisy to judge. */
 export const MIN_ANSWERS_FOR_PACE = 10;
+/** Humans aren't metronomes: answer times or key gaps with a spread (stddev / mean) under this are a bot. */
+export const MIN_RHYTHM_SPREAD = 0.08;
+/** Fewer correct answers than this are too few to judge how even the answer times are. */
+export const MIN_ANSWERS_FOR_RHYTHM = 20;
+/** Fewer gaps between in-run keys than this are too few to judge how even the typing is. */
+export const MIN_GAPS_FOR_RHYTHM = 40;
 /** Late keys still in flight when the timer ends are tolerated, but never scored. */
 export const SUBMIT_GRACE_MS = 10_000;
 /** This many or more rejects: matches the duel rule, and one or two switches can be accidental. */
@@ -44,7 +51,8 @@ export type SprintRejectReason =
   | "paste_attempt"
   | "tab_switches"
   | "superhuman_answer"
-  | "superhuman_pace";
+  | "superhuman_pace"
+  | "robotic_rhythm";
 
 export type SprintVerifyResult =
   | { status: "verified"; score: number }
@@ -141,10 +149,30 @@ function median(values: readonly number[]): number {
   return sorted.length % 2 === 1 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
 }
 
+/** Population stddev / mean (divides by n, not n - 1). 0 when the mean is 0. */
+function spread(values: readonly number[]): number {
+  const n = values.length;
+  if (n === 0) return 0;
+  const mean = values.reduce((sum, v) => sum + v, 0) / n;
+  if (mean === 0) return 0;
+  const variance = values.reduce((sum, v) => sum + (v - mean) ** 2, 0) / n;
+  return Math.sqrt(variance) / mean;
+}
+
+/** Gaps between consecutive in-run keys (t < durationMs, as in replay); the first key is not timed from 0. */
+function keyGaps(events: readonly SprintKeyEvent[], durationMs: number): number[] {
+  const gaps: number[] = [];
+  for (let i = 1; i < events.length; i++) {
+    if (events[i].t >= durationMs) break; // timestamps are already known to be in order
+    gaps.push(events[i].t - events[i - 1].t);
+  }
+  return gaps;
+}
+
 type VerifyInput = { seed: string; settings: SprintSettings; keylog: unknown; clientMeta: unknown };
 
 /** The rules that need a replayed run. They keep its score. */
-function judge(solves: readonly Solve[], meta: SprintClientMeta): SprintVerifyResult {
+function judge(solves: readonly Solve[], gaps: readonly number[], meta: SprintClientMeta): SprintVerifyResult {
   const score = solves.length;
   if (meta.pasteAttempts > 0) return rejected("paste_attempt", score);
   if (meta.tabSwitches >= TAB_SWITCH_LIMIT) return rejected("tab_switches", score);
@@ -153,6 +181,11 @@ function judge(solves: readonly Solve[], meta: SprintClientMeta): SprintVerifyRe
   }
   if (score >= MIN_ANSWERS_FOR_PACE && median(solves.map((s) => s.ms)) < MIN_MEDIAN_SOLVE_MS) {
     return rejected("superhuman_pace", score);
+  }
+  if (score >= MIN_ANSWERS_FOR_PACE) {
+    const evenAnswers = score >= MIN_ANSWERS_FOR_RHYTHM && spread(solves.map((s) => s.ms)) < MIN_RHYTHM_SPREAD;
+    const evenKeys = gaps.length >= MIN_GAPS_FOR_RHYTHM && spread(gaps) < MIN_RHYTHM_SPREAD;
+    if (evenAnswers || evenKeys) return rejected("robotic_rhythm", score);
   }
   return { status: "verified", score };
 }
@@ -178,7 +211,8 @@ export function verifySprintRunWithAnswers(input: VerifyInput): {
   if (badTimestamp) return { result: rejected(badTimestamp, 0), answers: [] };
 
   const solves = replay(input.seed, settings, events);
-  return { result: judge(solves, meta), answers: solves.map(({ problem, tMs }) => ({ problem, tMs })) };
+  const gaps = keyGaps(events, settings.durationSec * 1000);
+  return { result: judge(solves, gaps, meta), answers: solves.map(({ problem, tMs }) => ({ problem, tMs })) };
 }
 
 /** Just the result of verifySprintRunWithAnswers; throws the same errors. */

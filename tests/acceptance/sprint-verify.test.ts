@@ -75,7 +75,7 @@ describe("replay", () => {
     const { verifySprintRun } = await load();
     const keylog: Key[] = [];
     let t = 0;
-    const press = (k: string) => keylog.push({ t: (t += 200), k });
+    const press = (k: string) => keylog.push({ t: (t += 150 + (keylog.length % 5) * 50), k });
     for (const p of generateSprintProblems("seed-1", 20)) {
       const answer = String(p.answer);
       press(answer[0] === "9" ? "1" : "9");
@@ -108,7 +108,7 @@ describe("replay", () => {
 
   test("long runs never run out of problems", async () => {
     const { verifySprintRun } = await load();
-    const keylog = answersAt("8", every(250, 2399));
+    const keylog = answersAt("8", cumulative(Array.from({ length: 2399 }, (_, i) => [220, 250, 280][i % 3])));
     expect(verifySprintRun(run({ ...ONE, durationSec: 600 }, keylog))).toEqual(verified(2399));
   });
 
