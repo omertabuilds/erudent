@@ -9,12 +9,15 @@
  */
 export const DISCIPLINES = [
   { id: "math", name: "Mathematics", live: true },
+  { id: "code", name: "Code", live: false },
 ] as const;
 
 export type Discipline = (typeof DISCIPLINES)[number]["id"];
 
 /** Feature flags for disciplines that aren't live yet. Default off. */
-const FLAGS: Partial<Record<Discipline, boolean>> = {};
+const FLAGS: Partial<Record<Discipline, boolean>> = {
+  code: process.env.NEXT_PUBLIC_FEATURE_CODE === "1",
+};
 
 export const isDiscipline = (id: string): id is Discipline => DISCIPLINES.some((d) => d.id === id);
 
