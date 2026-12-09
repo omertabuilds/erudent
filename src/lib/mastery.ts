@@ -69,16 +69,19 @@ export function clearedTier(tiers: TierStat[]): number {
   return best;
 }
 
-/** Rows → one stat per map topic, in TOPICS order. Topics not on the map are left out. */
-export function topicStats(rows: MasteryRow[]): TopicStat[] {
-  const byKey = new Map<string, TierStat[]>(TOPICS.map((t) => [key(t), Array.from({ length: 6 }, () => ({ attempted: 0, correct: 0 }))]));
+/**
+ * Rows → one stat per map topic, in map order. Topics not on the map are left out.
+ * `topics` defaults to the math map; pass another discipline's list (e.g. MEDICINE_TOPICS).
+ */
+export function topicStats(rows: MasteryRow[], topics: readonly string[] = TOPICS): TopicStat[] {
+  const byKey = new Map<string, TierStat[]>(topics.map((t) => [key(t), Array.from({ length: 6 }, () => ({ attempted: 0, correct: 0 }))]));
   for (const r of rows) {
     const tiers = byKey.get(key(r.topic));
     if (!tiers || r.tier < 1 || r.tier > 6) continue;
     tiers[r.tier - 1].attempted += r.attempted;
     tiers[r.tier - 1].correct += r.correct;
   }
-  return TOPICS.map((name) => {
+  return topics.map((name) => {
     const tiers = byKey.get(key(name))!;
     return {
       name,
