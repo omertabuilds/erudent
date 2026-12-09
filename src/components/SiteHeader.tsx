@@ -3,14 +3,15 @@ import { createClient } from "@/lib/supabase/server";
 import { api } from "@/lib/erudent";
 import EnterCodeLink from "@/components/EnterCodeLink";
 import Mark from "@/components/Mark";
+import { quiet, secondary } from "@/components/ui";
 
-export const gutter = "px-[clamp(20px,4vw,56px)]";
+export const gutter = "px-(--space-4) md:px-(--space-16)";
 
-const link = "inline-flex min-h-11 items-center px-1.5 text-[15px] font-semibold whitespace-nowrap text-ink-muted hover:text-ink sm:px-3";
+const link = quiet + " px-1.5 sm:px-3 whitespace-nowrap";
 // Secondary style: the page's one primary button is EarlyAccess's.
-const action =
-  "inline-flex h-11 items-center rounded-(--r-md) border border-rule px-3 text-[15px] font-bold whitespace-nowrap text-ink hover:border-ink sm:px-5";
-const small = "inline-flex min-h-11 cursor-pointer items-center px-1.5 sm:px-2 text-[13px] font-semibold whitespace-nowrap text-ink-muted hover:text-ink";
+const action = secondary + " max-sm:px-3 font-bold whitespace-nowrap";
+const small =
+  "inline-flex min-h-11 cursor-pointer items-center px-1.5 sm:px-2 text-[13px] font-semibold whitespace-nowrap text-ink-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-text";
 
 export type HeaderState = "signed-out" | "no-access" | "player" | "setup";
 
@@ -37,7 +38,7 @@ type Current = "play" | "rankings" | "settings";
 
 export function SiteHeaderView({ state, current }: { state: HeaderState; current?: Current }) {
   return (
-    <header className={`relative z-10 flex items-center justify-between gap-2 py-5 sm:gap-3 ${gutter}`}>
+    <header className={`relative z-10 flex items-center justify-between gap-2 border-b border-hairline py-5 sm:gap-3 ${gutter}`}>
       <Link href="/" className="flex flex-none items-center gap-2 sm:gap-3">
         <Mark size={30} />
         <span className="text-[22px] leading-none font-extrabold tracking-[-0.02em] max-[359px]:sr-only">Erudent</span>
