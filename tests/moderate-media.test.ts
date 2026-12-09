@@ -12,6 +12,7 @@ import {
   sniffType,
 } from "@/lib/media-frames";
 import {
+  constantTimeEqual,
   handleModerateMedia,
   judge,
   ModerationUnavailable,
@@ -308,5 +309,31 @@ describe("reviewers", () => {
     expect((await handleModerateMedia(post({ list: true }, staff), unset)).status).toBe(403);
     const short = { ...makeDeps(), reviewSecret: "short" };
     expect((await handleModerateMedia(post({ list: true }, { "x-review-secret": "short" }), short)).status).toBe(403);
+  });
+
+  test("the correct secret is accepted", async () => {
+    expect((await handleModerateMedia(post({ list: true }, staff), makeDeps())).status).toBe(200);
+  });
+
+  test("a wrong secret of the same length is refused", async () => {
+    const wrong = SECRET.slice(0, -1) + "X";
+    expect((await handleModerateMedia(post({ list: true }, { "x-review-secret": wrong }), makeDeps())).status).toBe(403);
+  });
+
+  test("wrong-length secrets are refused", async () => {
+    for (const s of [SECRET.slice(0, 8), SECRET + "x", ""]) {
+      expect((await handleModerateMedia(post({ list: true }, { "x-review-secret": s }), makeDeps())).status).toBe(403);
+    }
+  });
+
+  test("constantTimeEqual compares exact bytes", () => {
+    expect(constantTimeEqual(SECRET, SECRET)).toBe(true);
+    expect(constantTimeEqual("", "")).toBe(true);
+    expect(constantTimeEqual(SECRET, SECRET.slice(0, -1) + "X")).toBe(false);
+    expect(constantTimeEqual(SECRET.slice(0, 8), SECRET)).toBe(false);
+    expect(constantTimeEqual(SECRET, SECRET + "x")).toBe(false);
+    expect(constantTimeEqual("", SECRET)).toBe(false);
+    expect(constantTimeEqual(SECRET, "")).toBe(false);
+    expect(constantTimeEqual("café", "café")).toBe(false);
   });
 });

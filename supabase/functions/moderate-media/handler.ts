@@ -158,6 +158,20 @@ async function decide(
   return status === "approved" ? { status, path: publicPath } : { status, reason };
 }
 
+/**
+ * Compare two strings byte by byte (UTF-8) in time that depends only on the
+ * longer length: no early exit on a mismatch or on differing lengths.
+ */
+export function constantTimeEqual(a: string, b: string): boolean {
+  const enc = new TextEncoder();
+  const ab = enc.encode(a);
+  const bb = enc.encode(b);
+  const len = Math.max(ab.length, bb.length);
+  let diff = ab.length ^ bb.length;
+  for (let i = 0; i < len; i++) diff |= (ab[i] ?? 0) ^ (bb[i] ?? 0);
+  return diff === 0;
+}
+
 /** 409 when the review was decided or replaced while this request ran. */
 const reply = (r: Awaited<ReturnType<typeof decide>>) => json(r, r.status === "superseded" ? 409 : 200);
 
@@ -167,7 +181,7 @@ export async function handleModerateMedia(req: Request, deps: MediaDeps): Promis
   if (!body) return json({ error: "bad_request" }, 400);
 
   const secret = req.headers.get("x-review-secret");
-  const staff = secret !== null && deps.reviewSecret !== null && deps.reviewSecret.length >= 16 && secret === deps.reviewSecret;
+  const staff = secret !== null && deps.reviewSecret !== null && deps.reviewSecret.length >= 16 && constantTimeEqual(secret, deps.reviewSecret);
   if (secret !== null && !staff) return json({ error: "forbidden" }, 403);
 
   if (staff && body.list === true) {
