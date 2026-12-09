@@ -57,6 +57,7 @@ export default function MatchRoom({ matchId, header, footer }: { matchId: string
   const [notice, setNotice] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const finishing = useRef(false);
+  const lastFinishAt = useRef(0);
   const [places, setPlaces] = useState<Record<string, number | null>>({});
   const [focusView, setFocusView] = useState(false);
   const [workspace, setWorkspace] = useState<"scratch" | "draw">("scratch");
@@ -127,8 +128,10 @@ export default function MatchRoom({ matchId, header, footer }: { matchId: string
 
   // Time's up: ask the server to close the match (safe to call more than once).
   useEffect(() => {
-    if (phase === "live" && endsAt && serverNow >= endsAt && !finishing.current) {
+    // Throttle on Date.now(), not serverNow: serverNow can jump backward when the offset is recomputed.
+    if (phase === "live" && endsAt && serverNow >= endsAt && !finishing.current && Date.now() - lastFinishAt.current >= 1000) {
       finishing.current = true;
+      lastFinishAt.current = Date.now();
       api.finishMatch(sb, matchId).then(setMatch).catch(() => {}).finally(() => { finishing.current = false; });
     }
   }, [phase, endsAt, serverNow, sb, matchId]);
