@@ -105,6 +105,13 @@ export function judge(verdicts: FrameVerdict[]): { reason: string | null; scores
 
 const EXT: Record<string, string> = { "image/gif": "gif", "image/webp": "webp", "image/png": "png", "image/jpeg": "jpg" };
 
+/** Compares every character whatever the input, so response time doesn't reveal how much of a guess was right. */
+export function sameSecret(a: string, b: string): boolean {
+  let diff = a.length ^ b.length;
+  for (let i = 0; i < b.length; i++) diff |= (a.charCodeAt(i % Math.max(1, a.length)) || 0) ^ b.charCodeAt(i);
+  return diff === 0;
+}
+
 function json(body: unknown, status = 200) {
   return Response.json(body, { status });
 }
@@ -165,7 +172,7 @@ export async function handleModerateMedia(req: Request, deps: MediaDeps): Promis
   if (!body) return json({ error: "bad_request" }, 400);
 
   const secret = req.headers.get("x-review-secret");
-  const staff = secret !== null && deps.reviewSecret !== null && deps.reviewSecret.length >= 16 && secret === deps.reviewSecret;
+  const staff = secret !== null && deps.reviewSecret !== null && deps.reviewSecret.length >= 16 && sameSecret(secret, deps.reviewSecret);
   if (secret !== null && !staff) return json({ error: "forbidden" }, 403);
 
   if (staff && body.list === true) {

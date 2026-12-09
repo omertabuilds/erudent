@@ -15,6 +15,7 @@ import {
   handleModerateMedia,
   judge,
   ModerationUnavailable,
+  sameSecret,
   type FrameVerdict,
   type MediaDeps,
   type MediaReview,
@@ -284,5 +285,15 @@ describe("reviewers", () => {
     expect((await handleModerateMedia(post({ list: true }, staff), unset)).status).toBe(403);
     const short = { ...makeDeps(), reviewSecret: "short" };
     expect((await handleModerateMedia(post({ list: true }, { "x-review-secret": "short" }), short)).status).toBe(403);
+  });
+});
+
+describe("sameSecret", () => {
+  test("equal only when every character matches", () => {
+    expect(sameSecret(SECRET, SECRET)).toBe(true);
+    expect(sameSecret(SECRET.slice(0, -1) + "x", SECRET)).toBe(false);
+    expect(sameSecret(SECRET.slice(0, -1), SECRET)).toBe(false);
+    expect(sameSecret(SECRET + "x", SECRET)).toBe(false);
+    expect(sameSecret("", SECRET)).toBe(false);
   });
 });
