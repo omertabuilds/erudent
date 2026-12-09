@@ -1,0 +1,171 @@
+{
+  "slug": "closest-pair-sum",
+  "title": "Closest Pair Sum",
+  "difficulty": "medium",
+  "topics": [
+    "two pointers",
+    "sorting"
+  ],
+  "status": "draft",
+  "pool": "practice",
+  "language": "python",
+  "entrypoint": "solve",
+  "params": [
+    {
+      "name": "nums",
+      "type": "list[int]"
+    },
+    {
+      "name": "target",
+      "type": "int"
+    }
+  ],
+  "returns": "int",
+  "compare": {
+    "kind": "exact"
+  },
+  "limits": {
+    "timeMs": 2000,
+    "memoryMb": 256
+  },
+  "constraints": [
+    "2 <= len(nums) <= 10^5",
+    "-10^9 <= nums[i] <= 10^9",
+    "-2 * 10^9 <= target <= 2 * 10^9"
+  ],
+  "examples": [
+    {
+      "args": [
+        [
+          8,
+          -2,
+          5,
+          1
+        ],
+        5
+      ],
+      "expected": 6,
+      "explanation": "5 + 1 = 6 and -2 + 8 = 6 are both 1 away; nothing is closer."
+    },
+    {
+      "args": [
+        [
+          1,
+          4,
+          6,
+          9
+        ],
+        6
+      ],
+      "expected": 5,
+      "explanation": "5 (1 + 4) and 7 (1 + 6) are both 1 away: take the smaller sum."
+    }
+  ],
+  "tests": [
+    {
+      "name": "exactly two numbers",
+      "kind": "edge",
+      "args": [
+        [
+          3,
+          4
+        ],
+        100
+      ],
+      "expected": 7
+    },
+    {
+      "name": "hits the target",
+      "kind": "edge",
+      "args": [
+        [
+          10,
+          -10,
+          3,
+          7
+        ],
+        0
+      ],
+      "expected": 0
+    },
+    {
+      "name": "duplicates",
+      "kind": "edge",
+      "args": [
+        [
+          5,
+          5,
+          5
+        ],
+        9
+      ],
+      "expected": 10
+    },
+    {
+      "name": "all negative",
+      "kind": "edge",
+      "args": [
+        [
+          -9,
+          -7,
+          -1
+        ],
+        -5
+      ],
+      "expected": -8
+    },
+    {
+      "name": "extremes",
+      "kind": "edge",
+      "args": [
+        [
+          1000000000,
+          1000000000,
+          -1000000000
+        ],
+        2000000000
+      ],
+      "expected": 2000000000
+    }
+  ],
+  "generated": [
+    {
+      "kind": "random",
+      "size": "small",
+      "seed": 1
+    },
+    {
+      "kind": "random",
+      "size": "small",
+      "seed": 2
+    },
+    {
+      "kind": "random",
+      "size": "medium",
+      "seed": 3
+    },
+    {
+      "kind": "random",
+      "size": "medium",
+      "seed": 4
+    },
+    {
+      "kind": "max",
+      "size": "max",
+      "seed": 5
+    },
+    {
+      "kind": "max",
+      "size": "max",
+      "seed": 6
+    }
+  ],
+  "crossCheck": {
+    "cases": 200,
+    "size": "small"
+  },
+  "generator": {
+    "source": "seed-batch",
+    "batch": "2026-12-09"
+  }
+}

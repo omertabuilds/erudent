@@ -1,0 +1,120 @@
+{
+  "slug": "run-length-pack",
+  "title": "Run-Length Pack",
+  "difficulty": "easy",
+  "topics": [
+    "strings"
+  ],
+  "status": "draft",
+  "pool": "practice",
+  "language": "python",
+  "entrypoint": "solve",
+  "params": [
+    {
+      "name": "s",
+      "type": "str"
+    }
+  ],
+  "returns": "str",
+  "compare": {
+    "kind": "exact"
+  },
+  "limits": {
+    "timeMs": 2000,
+    "memoryMb": 256
+  },
+  "constraints": [
+    "0 <= len(s) <= 10^5",
+    "s has only lowercase letters"
+  ],
+  "examples": [
+    {
+      "args": [
+        "aaabcc"
+      ],
+      "expected": "a3bc2",
+      "explanation": "aaa \u2192 a3, b stays b, cc \u2192 c2."
+    },
+    {
+      "args": [
+        "abc"
+      ],
+      "expected": "abc",
+      "explanation": "Runs of one keep no count."
+    }
+  ],
+  "tests": [
+    {
+      "name": "empty",
+      "kind": "edge",
+      "args": [
+        ""
+      ],
+      "expected": ""
+    },
+    {
+      "name": "one letter",
+      "kind": "edge",
+      "args": [
+        "z"
+      ],
+      "expected": "z"
+    },
+    {
+      "name": "long run",
+      "kind": "edge",
+      "args": [
+        "qqqqqqqqqqqq"
+      ],
+      "expected": "q12"
+    },
+    {
+      "name": "same letter in separate runs",
+      "kind": "edge",
+      "args": [
+        "aabaa"
+      ],
+      "expected": "a2ba2"
+    }
+  ],
+  "generated": [
+    {
+      "kind": "random",
+      "size": "small",
+      "seed": 1
+    },
+    {
+      "kind": "random",
+      "size": "small",
+      "seed": 2
+    },
+    {
+      "kind": "random",
+      "size": "medium",
+      "seed": 3
+    },
+    {
+      "kind": "random",
+      "size": "medium",
+      "seed": 4
+    },
+    {
+      "kind": "max",
+      "size": "max",
+      "seed": 5
+    },
+    {
+      "kind": "max",
+      "size": "max",
+      "seed": 6
+    }
+  ],
+  "crossCheck": {
+    "cases": 200,
+    "size": "small"
+  },
+  "generator": {
+    "source": "seed-batch",
+    "batch": "2026-12-09"
+  }
+}

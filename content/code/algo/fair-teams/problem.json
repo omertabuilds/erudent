@@ -1,0 +1,153 @@
+{
+  "slug": "fair-teams",
+  "title": "Fair Teams",
+  "difficulty": "medium",
+  "topics": [
+    "sorting",
+    "two pointers",
+    "greedy"
+  ],
+  "status": "draft",
+  "pool": "practice",
+  "language": "python",
+  "entrypoint": "solve",
+  "params": [
+    {
+      "name": "skills",
+      "type": "list[int]"
+    }
+  ],
+  "returns": "int",
+  "compare": {
+    "kind": "exact"
+  },
+  "limits": {
+    "timeMs": 2000,
+    "memoryMb": 256
+  },
+  "constraints": [
+    "2 <= len(skills) <= 10^5",
+    "len(skills) is even",
+    "0 <= skills[i] <= 10^9"
+  ],
+  "examples": [
+    {
+      "args": [
+        [
+          3,
+          5,
+          2,
+          3
+        ]
+      ],
+      "expected": 7,
+      "explanation": "Teams (2, 5) and (3, 3) sum to 7 and 6. No pairing has a smaller strongest team."
+    },
+    {
+      "args": [
+        [
+          1,
+          9
+        ]
+      ],
+      "expected": 10,
+      "explanation": "Only one team is possible."
+    }
+  ],
+  "tests": [
+    {
+      "name": "all equal",
+      "kind": "edge",
+      "args": [
+        [
+          4,
+          4,
+          4,
+          4
+        ]
+      ],
+      "expected": 8
+    },
+    {
+      "name": "zeros",
+      "kind": "edge",
+      "args": [
+        [
+          0,
+          0,
+          0,
+          7
+        ]
+      ],
+      "expected": 7
+    },
+    {
+      "name": "big values",
+      "kind": "edge",
+      "args": [
+        [
+          1000000000,
+          1000000000,
+          0,
+          0
+        ]
+      ],
+      "expected": 1000000000
+    },
+    {
+      "name": "sorted already",
+      "kind": "edge",
+      "args": [
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      ],
+      "expected": 7
+    }
+  ],
+  "generated": [
+    {
+      "kind": "random",
+      "size": "small",
+      "seed": 1
+    },
+    {
+      "kind": "random",
+      "size": "small",
+      "seed": 2
+    },
+    {
+      "kind": "random",
+      "size": "medium",
+      "seed": 3
+    },
+    {
+      "kind": "random",
+      "size": "medium",
+      "seed": 4
+    },
+    {
+      "kind": "max",
+      "size": "max",
+      "seed": 5
+    },
+    {
+      "kind": "max",
+      "size": "max",
+      "seed": 6
+    }
+  ],
+  "crossCheck": {
+    "cases": 150,
+    "size": "medium"
+  },
+  "generator": {
+    "source": "seed-batch",
+    "batch": "2026-12-09"
+  }
+}

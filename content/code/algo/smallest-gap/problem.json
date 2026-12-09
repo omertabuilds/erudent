@@ -1,0 +1,146 @@
+{
+  "slug": "smallest-gap",
+  "title": "Smallest Gap",
+  "difficulty": "easy",
+  "topics": [
+    "sorting",
+    "arrays"
+  ],
+  "status": "draft",
+  "pool": "practice",
+  "language": "python",
+  "entrypoint": "solve",
+  "params": [
+    {
+      "name": "heights",
+      "type": "list[int]"
+    }
+  ],
+  "returns": "int",
+  "compare": {
+    "kind": "exact"
+  },
+  "limits": {
+    "timeMs": 2000,
+    "memoryMb": 256
+  },
+  "constraints": [
+    "2 <= len(heights) <= 10^5",
+    "-10^9 <= heights[i] <= 10^9"
+  ],
+  "examples": [
+    {
+      "args": [
+        [
+          40,
+          12,
+          31,
+          18
+        ]
+      ],
+      "expected": 6,
+      "explanation": "Sorted: 12, 18, 31, 40. The closest neighbours are 12 and 18."
+    },
+    {
+      "args": [
+        [
+          7,
+          3,
+          7
+        ]
+      ],
+      "expected": 0,
+      "explanation": "Two players share a height."
+    }
+  ],
+  "tests": [
+    {
+      "name": "two values",
+      "kind": "edge",
+      "args": [
+        [
+          100,
+          -100
+        ]
+      ],
+      "expected": 200
+    },
+    {
+      "name": "already sorted",
+      "kind": "edge",
+      "args": [
+        [
+          1,
+          2,
+          4,
+          8
+        ]
+      ],
+      "expected": 1
+    },
+    {
+      "name": "extremes",
+      "kind": "edge",
+      "args": [
+        [
+          -1000000000,
+          1000000000
+        ]
+      ],
+      "expected": 2000000000
+    },
+    {
+      "name": "descending",
+      "kind": "edge",
+      "args": [
+        [
+          50,
+          40,
+          35,
+          10
+        ]
+      ],
+      "expected": 5
+    }
+  ],
+  "generated": [
+    {
+      "kind": "random",
+      "size": "small",
+      "seed": 1
+    },
+    {
+      "kind": "random",
+      "size": "small",
+      "seed": 2
+    },
+    {
+      "kind": "random",
+      "size": "medium",
+      "seed": 3
+    },
+    {
+      "kind": "random",
+      "size": "medium",
+      "seed": 4
+    },
+    {
+      "kind": "max",
+      "size": "max",
+      "seed": 5
+    },
+    {
+      "kind": "max",
+      "size": "max",
+      "seed": 6
+    }
+  ],
+  "crossCheck": {
+    "cases": 200,
+    "size": "small"
+  },
+  "generator": {
+    "source": "seed-batch",
+    "batch": "2026-12-09"
+  }
+}

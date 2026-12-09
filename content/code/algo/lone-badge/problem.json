@@ -1,0 +1,142 @@
+{
+  "slug": "lone-badge",
+  "title": "Lone Badge",
+  "difficulty": "easy",
+  "topics": [
+    "hashing"
+  ],
+  "status": "draft",
+  "pool": "practice",
+  "language": "python",
+  "entrypoint": "solve",
+  "params": [
+    {
+      "name": "badges",
+      "type": "list[str]"
+    }
+  ],
+  "returns": "str",
+  "compare": {
+    "kind": "exact"
+  },
+  "limits": {
+    "timeMs": 2000,
+    "memoryMb": 256
+  },
+  "constraints": [
+    "0 <= len(badges) <= 10^5",
+    "1 <= len(badges[i]) <= 12",
+    "badges[i] has only lowercase letters and digits"
+  ],
+  "examples": [
+    {
+      "args": [
+        [
+          "k9",
+          "ax",
+          "k9",
+          "zz",
+          "ax"
+        ]
+      ],
+      "expected": "zz",
+      "explanation": "k9 and ax appear twice. zz is the first badge seen exactly once."
+    },
+    {
+      "args": [
+        [
+          "a",
+          "a"
+        ]
+      ],
+      "expected": ""
+    }
+  ],
+  "tests": [
+    {
+      "name": "empty",
+      "kind": "edge",
+      "args": [
+        []
+      ],
+      "expected": ""
+    },
+    {
+      "name": "single badge",
+      "kind": "edge",
+      "args": [
+        [
+          "solo"
+        ]
+      ],
+      "expected": "solo"
+    },
+    {
+      "name": "lone badge is last",
+      "kind": "edge",
+      "args": [
+        [
+          "x",
+          "y",
+          "x",
+          "y",
+          "q"
+        ]
+      ],
+      "expected": "q"
+    },
+    {
+      "name": "three of a kind isn't lone",
+      "kind": "edge",
+      "args": [
+        [
+          "m",
+          "m",
+          "m",
+          "n"
+        ]
+      ],
+      "expected": "n"
+    }
+  ],
+  "generated": [
+    {
+      "kind": "random",
+      "size": "small",
+      "seed": 1
+    },
+    {
+      "kind": "random",
+      "size": "small",
+      "seed": 2
+    },
+    {
+      "kind": "random",
+      "size": "medium",
+      "seed": 3
+    },
+    {
+      "kind": "random",
+      "size": "medium",
+      "seed": 4
+    },
+    {
+      "kind": "max",
+      "size": "max",
+      "seed": 5
+    },
+    {
+      "kind": "max",
+      "size": "max",
+      "seed": 6
+    }
+  ],
+  "crossCheck": {
+    "cases": 200,
+    "size": "small"
+  },
+  "generator": {
+    "source": "seed-batch",
+    "batch": "2026-12-09"
+  }
+}

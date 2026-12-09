@@ -1,0 +1,130 @@
+{
+  "slug": "even-split",
+  "title": "Even Split",
+  "difficulty": "medium",
+  "topics": [
+    "hashing",
+    "prefix sums",
+    "strings"
+  ],
+  "status": "draft",
+  "pool": "practice",
+  "language": "python",
+  "entrypoint": "solve",
+  "params": [
+    {
+      "name": "votes",
+      "type": "str"
+    }
+  ],
+  "returns": "int",
+  "compare": {
+    "kind": "exact"
+  },
+  "limits": {
+    "timeMs": 2000,
+    "memoryMb": 256
+  },
+  "constraints": [
+    "0 <= len(votes) <= 10^5",
+    "votes has only the letters 'a' and 'b'"
+  ],
+  "examples": [
+    {
+      "args": [
+        "aabab"
+      ],
+      "expected": 4,
+      "explanation": "\"abab\" (positions 1 to 4) has two of each. Nothing longer does."
+    },
+    {
+      "args": [
+        "aaa"
+      ],
+      "expected": 0,
+      "explanation": "No stretch has as many b votes as a votes."
+    }
+  ],
+  "tests": [
+    {
+      "name": "empty",
+      "kind": "edge",
+      "args": [
+        ""
+      ],
+      "expected": 0
+    },
+    {
+      "name": "one vote",
+      "kind": "edge",
+      "args": [
+        "b"
+      ],
+      "expected": 0
+    },
+    {
+      "name": "whole string",
+      "kind": "edge",
+      "args": [
+        "abba"
+      ],
+      "expected": 4
+    },
+    {
+      "name": "split late",
+      "kind": "edge",
+      "args": [
+        "aaaabb"
+      ],
+      "expected": 4
+    },
+    {
+      "name": "alternating",
+      "kind": "edge",
+      "args": [
+        "ababab"
+      ],
+      "expected": 6
+    }
+  ],
+  "generated": [
+    {
+      "kind": "random",
+      "size": "small",
+      "seed": 1
+    },
+    {
+      "kind": "random",
+      "size": "small",
+      "seed": 2
+    },
+    {
+      "kind": "random",
+      "size": "medium",
+      "seed": 3
+    },
+    {
+      "kind": "random",
+      "size": "medium",
+      "seed": 4
+    },
+    {
+      "kind": "max",
+      "size": "max",
+      "seed": 5
+    },
+    {
+      "kind": "max",
+      "size": "max",
+      "seed": 6
+    }
+  ],
+  "crossCheck": {
+    "cases": 200,
+    "size": "small"
+  },
+  "generator": {
+    "source": "seed-batch",
+    "batch": "2026-12-09"
+  }
+}

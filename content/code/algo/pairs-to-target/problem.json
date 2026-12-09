@@ -1,0 +1,153 @@
+{
+  "slug": "pairs-to-target",
+  "title": "Pairs to Target",
+  "difficulty": "medium",
+  "topics": [
+    "hashing",
+    "arrays"
+  ],
+  "status": "draft",
+  "pool": "practice",
+  "language": "python",
+  "entrypoint": "solve",
+  "params": [
+    {
+      "name": "nums",
+      "type": "list[int]"
+    },
+    {
+      "name": "target",
+      "type": "int"
+    }
+  ],
+  "returns": "int",
+  "compare": {
+    "kind": "exact"
+  },
+  "limits": {
+    "timeMs": 2000,
+    "memoryMb": 256
+  },
+  "constraints": [
+    "0 <= len(nums) <= 10^5",
+    "-10^9 <= nums[i] <= 10^9",
+    "-2 * 10^9 <= target <= 2 * 10^9"
+  ],
+  "examples": [
+    {
+      "args": [
+        [
+          1,
+          5,
+          3,
+          3,
+          7
+        ],
+        6
+      ],
+      "expected": 2,
+      "explanation": "Index pairs (0, 1) and (2, 3): 1 + 5 and 3 + 3."
+    },
+    {
+      "args": [
+        [
+          2,
+          2,
+          2
+        ],
+        4
+      ],
+      "expected": 3,
+      "explanation": "Every pair of the three 2s: (0, 1), (0, 2), (1, 2)."
+    }
+  ],
+  "tests": [
+    {
+      "name": "empty",
+      "kind": "edge",
+      "args": [
+        [],
+        0
+      ],
+      "expected": 0
+    },
+    {
+      "name": "one number can't pair with itself",
+      "kind": "edge",
+      "args": [
+        [
+          4
+        ],
+        8
+      ],
+      "expected": 0
+    },
+    {
+      "name": "negatives and zero",
+      "kind": "edge",
+      "args": [
+        [
+          -3,
+          0,
+          3,
+          0
+        ],
+        0
+      ],
+      "expected": 2
+    },
+    {
+      "name": "big values",
+      "kind": "edge",
+      "args": [
+        [
+          1000000000,
+          1000000000,
+          -1000000000
+        ],
+        2000000000
+      ],
+      "expected": 1
+    }
+  ],
+  "generated": [
+    {
+      "kind": "random",
+      "size": "small",
+      "seed": 1
+    },
+    {
+      "kind": "random",
+      "size": "small",
+      "seed": 2
+    },
+    {
+      "kind": "random",
+      "size": "medium",
+      "seed": 3
+    },
+    {
+      "kind": "random",
+      "size": "medium",
+      "seed": 4
+    },
+    {
+      "kind": "max",
+      "size": "max",
+      "seed": 5
+    },
+    {
+      "kind": "max",
+      "size": "max",
+      "seed": 6
+    }
+  ],
+  "crossCheck": {
+    "cases": 200,
+    "size": "small"
+  },
+  "generator": {
+    "source": "seed-batch",
+    "batch": "2026-12-09"
+  }
+}

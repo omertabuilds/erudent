@@ -1,0 +1,144 @@
+{
+  "slug": "anagram-family",
+  "title": "Largest Anagram Family",
+  "difficulty": "medium",
+  "topics": [
+    "hashing",
+    "strings"
+  ],
+  "status": "draft",
+  "pool": "practice",
+  "language": "python",
+  "entrypoint": "solve",
+  "params": [
+    {
+      "name": "words",
+      "type": "list[str]"
+    }
+  ],
+  "returns": "int",
+  "compare": {
+    "kind": "exact"
+  },
+  "limits": {
+    "timeMs": 2000,
+    "memoryMb": 256
+  },
+  "constraints": [
+    "0 <= len(words) <= 2 * 10^4",
+    "1 <= len(words[i]) <= 10",
+    "words[i] has only lowercase letters"
+  ],
+  "examples": [
+    {
+      "args": [
+        [
+          "stone",
+          "notes",
+          "tones",
+          "ton",
+          "not",
+          "seton"
+        ]
+      ],
+      "expected": 4,
+      "explanation": "stone, notes, tones and seton use the same letters."
+    },
+    {
+      "args": [
+        [
+          "ab",
+          "ba",
+          "ab"
+        ]
+      ],
+      "expected": 3,
+      "explanation": "Repeated words count separately."
+    }
+  ],
+  "tests": [
+    {
+      "name": "empty",
+      "kind": "edge",
+      "args": [
+        []
+      ],
+      "expected": 0
+    },
+    {
+      "name": "one word",
+      "kind": "edge",
+      "args": [
+        [
+          "z"
+        ]
+      ],
+      "expected": 1
+    },
+    {
+      "name": "no two alike",
+      "kind": "edge",
+      "args": [
+        [
+          "a",
+          "b",
+          "ab",
+          "abc"
+        ]
+      ],
+      "expected": 1
+    },
+    {
+      "name": "same letters, different counts",
+      "kind": "edge",
+      "args": [
+        [
+          "aab",
+          "abb",
+          "bab"
+        ]
+      ],
+      "expected": 2
+    }
+  ],
+  "generated": [
+    {
+      "kind": "random",
+      "size": "small",
+      "seed": 1
+    },
+    {
+      "kind": "random",
+      "size": "small",
+      "seed": 2
+    },
+    {
+      "kind": "random",
+      "size": "medium",
+      "seed": 3
+    },
+    {
+      "kind": "random",
+      "size": "medium",
+      "seed": 4
+    },
+    {
+      "kind": "max",
+      "size": "max",
+      "seed": 5
+    },
+    {
+      "kind": "max",
+      "size": "max",
+      "seed": 6
+    }
+  ],
+  "crossCheck": {
+    "cases": 200,
+    "size": "small"
+  },
+  "generator": {
+    "source": "seed-batch",
+    "batch": "2026-12-09"
+  }
+}

@@ -1,0 +1,128 @@
+{
+  "slug": "mirror-words",
+  "title": "Mirror Words",
+  "difficulty": "easy",
+  "topics": [
+    "strings"
+  ],
+  "status": "draft",
+  "pool": "practice",
+  "language": "python",
+  "entrypoint": "solve",
+  "params": [
+    {
+      "name": "text",
+      "type": "str"
+    }
+  ],
+  "returns": "int",
+  "compare": {
+    "kind": "exact"
+  },
+  "limits": {
+    "timeMs": 2000,
+    "memoryMb": 256
+  },
+  "constraints": [
+    "0 <= len(text) <= 10^5",
+    "text contains printable ASCII characters"
+  ],
+  "examples": [
+    {
+      "args": [
+        "Anna saw a racecar at noon"
+      ],
+      "expected": 4,
+      "explanation": "Anna, a, racecar and noon read the same backwards (ignoring case)."
+    },
+    {
+      "args": [
+        "Level-headed? No: LEVEL."
+      ],
+      "expected": 2,
+      "explanation": "Words are runs of letters: Level, headed, No, LEVEL. Both Levels count."
+    }
+  ],
+  "tests": [
+    {
+      "name": "empty",
+      "kind": "edge",
+      "args": [
+        ""
+      ],
+      "expected": 0
+    },
+    {
+      "name": "no letters",
+      "kind": "edge",
+      "args": [
+        "123 !! 45"
+      ],
+      "expected": 0
+    },
+    {
+      "name": "single letters count",
+      "kind": "edge",
+      "args": [
+        "a B c"
+      ],
+      "expected": 3
+    },
+    {
+      "name": "digits split words",
+      "kind": "edge",
+      "args": [
+        "ab1ba"
+      ],
+      "expected": 0
+    },
+    {
+      "name": "mixed case",
+      "kind": "edge",
+      "args": [
+        "XyX xYx XYy"
+      ],
+      "expected": 2
+    }
+  ],
+  "generated": [
+    {
+      "kind": "random",
+      "size": "small",
+      "seed": 1
+    },
+    {
+      "kind": "random",
+      "size": "small",
+      "seed": 2
+    },
+    {
+      "kind": "random",
+      "size": "medium",
+      "seed": 3
+    },
+    {
+      "kind": "random",
+      "size": "medium",
+      "seed": 4
+    },
+    {
+      "kind": "max",
+      "size": "max",
+      "seed": 5
+    },
+    {
+      "kind": "max",
+      "size": "max",
+      "seed": 6
+    }
+  ],
+  "crossCheck": {
+    "cases": 200,
+    "size": "small"
+  },
+  "generator": {
+    "source": "seed-batch",
+    "batch": "2026-12-09"
+  }
+}

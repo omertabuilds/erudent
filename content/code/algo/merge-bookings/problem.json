@@ -1,0 +1,233 @@
+{
+  "slug": "merge-bookings",
+  "title": "Merge Bookings",
+  "difficulty": "medium",
+  "topics": [
+    "sorting",
+    "intervals"
+  ],
+  "status": "draft",
+  "pool": "practice",
+  "language": "python",
+  "entrypoint": "solve",
+  "params": [
+    {
+      "name": "bookings",
+      "type": "list[list[int]]"
+    }
+  ],
+  "returns": "list[list[int]]",
+  "compare": {
+    "kind": "exact"
+  },
+  "limits": {
+    "timeMs": 2000,
+    "memoryMb": 256
+  },
+  "constraints": [
+    "0 <= len(bookings) <= 10^5",
+    "bookings[i] = [start, end] with 0 <= start < end <= 10^9"
+  ],
+  "examples": [
+    {
+      "args": [
+        [
+          [
+            5,
+            8
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            2,
+            4
+          ],
+          [
+            8,
+            9
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          1,
+          4
+        ],
+        [
+          5,
+          9
+        ]
+      ],
+      "explanation": "[1,3) and [2,4) overlap; [5,8) and [8,9) touch."
+    },
+    {
+      "args": [
+        [
+          [
+            1,
+            2
+          ],
+          [
+            3,
+            4
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          1,
+          2
+        ],
+        [
+          3,
+          4
+        ]
+      ],
+      "explanation": "A gap between 2 and 3 keeps them apart."
+    }
+  ],
+  "tests": [
+    {
+      "name": "empty",
+      "kind": "edge",
+      "args": [
+        []
+      ],
+      "expected": []
+    },
+    {
+      "name": "one booking",
+      "kind": "edge",
+      "args": [
+        [
+          [
+            0,
+            1
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          0,
+          1
+        ]
+      ]
+    },
+    {
+      "name": "nested",
+      "kind": "edge",
+      "args": [
+        [
+          [
+            1,
+            10
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            4,
+            5
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          1,
+          10
+        ]
+      ]
+    },
+    {
+      "name": "duplicates",
+      "kind": "edge",
+      "args": [
+        [
+          [
+            2,
+            6
+          ],
+          [
+            2,
+            6
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          2,
+          6
+        ]
+      ]
+    },
+    {
+      "name": "touching chain, unsorted",
+      "kind": "edge",
+      "args": [
+        [
+          [
+            3,
+            4
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          1,
+          4
+        ]
+      ]
+    }
+  ],
+  "generated": [
+    {
+      "kind": "random",
+      "size": "small",
+      "seed": 1
+    },
+    {
+      "kind": "random",
+      "size": "small",
+      "seed": 2
+    },
+    {
+      "kind": "random",
+      "size": "medium",
+      "seed": 3
+    },
+    {
+      "kind": "random",
+      "size": "medium",
+      "seed": 4
+    },
+    {
+      "kind": "max",
+      "size": "max",
+      "seed": 5
+    },
+    {
+      "kind": "max",
+      "size": "max",
+      "seed": 6
+    }
+  ],
+  "crossCheck": {
+    "cases": 200,
+    "size": "small"
+  },
+  "generator": {
+    "source": "seed-batch",
+    "batch": "2026-12-09"
+  }
+}

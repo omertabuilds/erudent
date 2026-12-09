@@ -1,0 +1,142 @@
+{
+  "slug": "proof-level",
+  "title": "Proof Level",
+  "difficulty": "medium",
+  "topics": [
+    "sorting",
+    "arrays"
+  ],
+  "status": "draft",
+  "pool": "practice",
+  "language": "python",
+  "entrypoint": "solve",
+  "params": [
+    {
+      "name": "scores",
+      "type": "list[int]"
+    }
+  ],
+  "returns": "int",
+  "compare": {
+    "kind": "exact"
+  },
+  "limits": {
+    "timeMs": 2000,
+    "memoryMb": 256
+  },
+  "constraints": [
+    "0 <= len(scores) <= 10^5",
+    "0 <= scores[i] <= 10^9"
+  ],
+  "examples": [
+    {
+      "args": [
+        [
+          3,
+          0,
+          6,
+          1,
+          5
+        ]
+      ],
+      "expected": 3,
+      "explanation": "Three scores (3, 6, 5) are at least 3. There aren't four scores of at least 4."
+    },
+    {
+      "args": [
+        [
+          10,
+          10
+        ]
+      ],
+      "expected": 2,
+      "explanation": "Both scores are at least 2, and there are only two."
+    }
+  ],
+  "tests": [
+    {
+      "name": "empty",
+      "kind": "edge",
+      "args": [
+        []
+      ],
+      "expected": 0
+    },
+    {
+      "name": "all zero",
+      "kind": "edge",
+      "args": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "expected": 0
+    },
+    {
+      "name": "single high score",
+      "kind": "edge",
+      "args": [
+        [
+          100
+        ]
+      ],
+      "expected": 1
+    },
+    {
+      "name": "exact ladder",
+      "kind": "edge",
+      "args": [
+        [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      ],
+      "expected": 3
+    }
+  ],
+  "generated": [
+    {
+      "kind": "random",
+      "size": "small",
+      "seed": 1
+    },
+    {
+      "kind": "random",
+      "size": "small",
+      "seed": 2
+    },
+    {
+      "kind": "random",
+      "size": "medium",
+      "seed": 3
+    },
+    {
+      "kind": "random",
+      "size": "medium",
+      "seed": 4
+    },
+    {
+      "kind": "max",
+      "size": "max",
+      "seed": 5
+    },
+    {
+      "kind": "max",
+      "size": "max",
+      "seed": 6
+    }
+  ],
+  "crossCheck": {
+    "cases": 200,
+    "size": "small"
+  },
+  "generator": {
+    "source": "seed-batch",
+    "batch": "2026-12-09"
+  }
+}

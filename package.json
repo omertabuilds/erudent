@@ -10,7 +10,8 @@
     "test": "vitest run",
     "import-questions": "tsx --env-file=.env.local scripts/import-questions.ts",
     "local:start": "supabase start",
-    "local:setup": "node scripts/setup-local.mjs"
+    "local:setup": "node scripts/setup-local.mjs",
+    "validate-code": "tsx scripts/code/validate-problems.ts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

@@ -1,0 +1,141 @@
+{
+  "slug": "few-kinds-window",
+  "title": "Few Kinds Window",
+  "difficulty": "medium",
+  "topics": [
+    "two pointers",
+    "sliding window",
+    "hashing"
+  ],
+  "status": "draft",
+  "pool": "practice",
+  "language": "python",
+  "entrypoint": "solve",
+  "params": [
+    {
+      "name": "s",
+      "type": "str"
+    },
+    {
+      "name": "k",
+      "type": "int"
+    }
+  ],
+  "returns": "int",
+  "compare": {
+    "kind": "exact"
+  },
+  "limits": {
+    "timeMs": 2000,
+    "memoryMb": 256
+  },
+  "constraints": [
+    "0 <= len(s) <= 10^5",
+    "s has only lowercase letters",
+    "0 <= k <= 26"
+  ],
+  "examples": [
+    {
+      "args": [
+        "abaccc",
+        2
+      ],
+      "expected": 4,
+      "explanation": "\"accc\" uses two kinds of letter. Any longer stretch needs three."
+    },
+    {
+      "args": [
+        "xyz",
+        3
+      ],
+      "expected": 3
+    }
+  ],
+  "tests": [
+    {
+      "name": "empty",
+      "kind": "edge",
+      "args": [
+        "",
+        2
+      ],
+      "expected": 0
+    },
+    {
+      "name": "k is zero",
+      "kind": "edge",
+      "args": [
+        "aaa",
+        0
+      ],
+      "expected": 0
+    },
+    {
+      "name": "k larger than alphabet used",
+      "kind": "edge",
+      "args": [
+        "abcabc",
+        26
+      ],
+      "expected": 6
+    },
+    {
+      "name": "one letter",
+      "kind": "edge",
+      "args": [
+        "qqqq",
+        1
+      ],
+      "expected": 4
+    },
+    {
+      "name": "best at the start",
+      "kind": "edge",
+      "args": [
+        "aabbbcd",
+        2
+      ],
+      "expected": 5
+    }
+  ],
+  "generated": [
+    {
+      "kind": "random",
+      "size": "small",
+      "seed": 1
+    },
+    {
+      "kind": "random",
+      "size": "small",
+      "seed": 2
+    },
+    {
+      "kind": "random",
+      "size": "medium",
+      "seed": 3
+    },
+    {
+      "kind": "random",
+      "size": "medium",
+      "seed": 4
+    },
+    {
+      "kind": "max",
+      "size": "max",
+      "seed": 5
+    },
+    {
+      "kind": "max",
+      "size": "max",
+      "seed": 6
+    }
+  ],
+  "crossCheck": {
+    "cases": 200,
+    "size": "small"
+  },
+  "generator": {
+    "source": "seed-batch",
+    "batch": "2026-12-09"
+  }
+}

@@ -1,0 +1,169 @@
+{
+  "slug": "first-overdraft",
+  "title": "First Overdraft",
+  "difficulty": "easy",
+  "topics": [
+    "arrays",
+    "prefix sums"
+  ],
+  "status": "draft",
+  "pool": "practice",
+  "language": "python",
+  "entrypoint": "solve",
+  "params": [
+    {
+      "name": "start",
+      "type": "int"
+    },
+    {
+      "name": "changes",
+      "type": "list[int]"
+    }
+  ],
+  "returns": "int",
+  "compare": {
+    "kind": "exact"
+  },
+  "limits": {
+    "timeMs": 2000,
+    "memoryMb": 256
+  },
+  "constraints": [
+    "0 <= len(changes) <= 10^5",
+    "-10^9 <= start <= 10^9",
+    "-10^9 <= changes[i] <= 10^9"
+  ],
+  "examples": [
+    {
+      "args": [
+        10,
+        [
+          -3,
+          -4,
+          -5,
+          8
+        ]
+      ],
+      "expected": 2,
+      "explanation": "Balance goes 7, 3, -2: it first drops below zero after change 2."
+    },
+    {
+      "args": [
+        5,
+        [
+          1,
+          -6,
+          2
+        ]
+      ],
+      "expected": -1,
+      "explanation": "Balance goes 6, 0, 2. Zero is not negative."
+    },
+    {
+      "args": [
+        0,
+        [
+          -1
+        ]
+      ],
+      "expected": 0
+    }
+  ],
+  "tests": [
+    {
+      "name": "no changes",
+      "kind": "edge",
+      "args": [
+        7,
+        []
+      ],
+      "expected": -1
+    },
+    {
+      "name": "negative start, no changes",
+      "kind": "edge",
+      "args": [
+        -4,
+        []
+      ],
+      "expected": -1
+    },
+    {
+      "name": "negative start stays negative",
+      "kind": "edge",
+      "args": [
+        -4,
+        [
+          1
+        ]
+      ],
+      "expected": 0
+    },
+    {
+      "name": "lands exactly on zero",
+      "kind": "edge",
+      "args": [
+        3,
+        [
+          -3,
+          0,
+          0
+        ]
+      ],
+      "expected": -1
+    },
+    {
+      "name": "huge swings",
+      "kind": "edge",
+      "args": [
+        1000000000,
+        [
+          -1000000000,
+          -1000000000,
+          1000000000
+        ]
+      ],
+      "expected": 1
+    }
+  ],
+  "generated": [
+    {
+      "kind": "random",
+      "size": "small",
+      "seed": 1
+    },
+    {
+      "kind": "random",
+      "size": "small",
+      "seed": 2
+    },
+    {
+      "kind": "random",
+      "size": "medium",
+      "seed": 3
+    },
+    {
+      "kind": "random",
+      "size": "medium",
+      "seed": 4
+    },
+    {
+      "kind": "max",
+      "size": "max",
+      "seed": 5
+    },
+    {
+      "kind": "max",
+      "size": "max",
+      "seed": 6
+    }
+  ],
+  "crossCheck": {
+    "cases": 200,
+    "size": "small"
+  },
+  "generator": {
+    "source": "seed-batch",
+    "batch": "2026-12-09"
+  }
+}

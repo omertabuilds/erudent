@@ -1,0 +1,157 @@
+{
+  "slug": "steady-streak",
+  "title": "Steady Streak",
+  "difficulty": "easy",
+  "topics": [
+    "arrays"
+  ],
+  "status": "draft",
+  "pool": "practice",
+  "language": "python",
+  "entrypoint": "solve",
+  "params": [
+    {
+      "name": "readings",
+      "type": "list[int]"
+    }
+  ],
+  "returns": "int",
+  "compare": {
+    "kind": "exact"
+  },
+  "limits": {
+    "timeMs": 2000,
+    "memoryMb": 256
+  },
+  "constraints": [
+    "0 <= len(readings) <= 10^5",
+    "-10^9 <= readings[i] <= 10^9"
+  ],
+  "examples": [
+    {
+      "args": [
+        [
+          4,
+          4,
+          7,
+          7,
+          7,
+          2
+        ]
+      ],
+      "expected": 3,
+      "explanation": "The three 7s in a row are the longest steady stretch."
+    },
+    {
+      "args": [
+        [
+          1,
+          2,
+          3
+        ]
+      ],
+      "expected": 1
+    }
+  ],
+  "tests": [
+    {
+      "name": "empty",
+      "kind": "edge",
+      "args": [
+        []
+      ],
+      "expected": 0
+    },
+    {
+      "name": "single reading",
+      "kind": "edge",
+      "args": [
+        [
+          5
+        ]
+      ],
+      "expected": 1
+    },
+    {
+      "name": "all equal",
+      "kind": "edge",
+      "args": [
+        [
+          9,
+          9,
+          9,
+          9
+        ]
+      ],
+      "expected": 4
+    },
+    {
+      "name": "equal values apart don't join",
+      "kind": "edge",
+      "args": [
+        [
+          1,
+          2,
+          1,
+          2,
+          1
+        ]
+      ],
+      "expected": 1
+    },
+    {
+      "name": "streak at the end",
+      "kind": "edge",
+      "args": [
+        [
+          3,
+          1,
+          1,
+          1,
+          1
+        ]
+      ],
+      "expected": 4
+    }
+  ],
+  "generated": [
+    {
+      "kind": "random",
+      "size": "small",
+      "seed": 1
+    },
+    {
+      "kind": "random",
+      "size": "small",
+      "seed": 2
+    },
+    {
+      "kind": "random",
+      "size": "medium",
+      "seed": 3
+    },
+    {
+      "kind": "random",
+      "size": "medium",
+      "seed": 4
+    },
+    {
+      "kind": "max",
+      "size": "max",
+      "seed": 5
+    },
+    {
+      "kind": "max",
+      "size": "max",
+      "seed": 6
+    }
+  ],
+  "crossCheck": {
+    "cases": 200,
+    "size": "small"
+  },
+  "generator": {
+    "source": "seed-batch",
+    "batch": "2026-12-09"
+  }
+}
