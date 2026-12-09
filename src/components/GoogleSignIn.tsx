@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { authError, authPrimary } from "@/components/ui";
+import { safeNext } from "@/lib/safe-next";
 
 /** The sign-in button. Google sends the player to /auth/callback, which forwards to `?next=` (default /play). */
 export default function GoogleSignIn() {
@@ -12,7 +13,7 @@ export default function GoogleSignIn() {
   async function signIn() {
     setBusy(true);
     setError(null);
-    const next = new URLSearchParams(window.location.search).get("next") ?? "/play";
+    const next = safeNext(new URLSearchParams(window.location.search).get("next"));
     const { error } = await createClient().auth.signInWithOAuth({
       provider: "google",
       options: { redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}` },

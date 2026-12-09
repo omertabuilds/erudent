@@ -3,14 +3,14 @@ import { cookies } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
 import { api } from "@/lib/erudent";
 import { INVITE_COOKIE, redeemInvite } from "@/lib/invite";
+import { safeNext } from "@/lib/safe-next";
 
 /** Google sends players back here. Swap the code for a session, redeem any waiting invite, then route them on. */
 export async function GET(request: Request) {
   const { searchParams, origin } = new URL(request.url);
   const code = searchParams.get("code");
-  const nextParam = searchParams.get("next") ?? "/play";
   // Only allow paths on this site, never another domain.
-  const next = nextParam.startsWith("/") && !nextParam.startsWith("//") ? nextParam : "/play";
+  const next = safeNext(searchParams.get("next"));
 
   if (!code) return NextResponse.redirect(`${origin}/login`);
 

@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { api } from "@/lib/erudent";
+import { safeNext } from "@/lib/safe-next";
 import type { Metadata } from "next";
 import AuthShell, { SignOutButton } from "@/components/AuthShell";
 import { RenameView } from "@/components/RenameForm";
@@ -14,7 +15,7 @@ export const metadata: Metadata = {
 /** Players whose username breaks the naming rules land here before anything else. */
 export default async function RenamePage({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
   const { next: nextParam } = await searchParams;
-  const next = nextParam?.startsWith("/") && !nextParam.startsWith("//") ? nextParam : "/play";
+  const next = safeNext(nextParam);
   const here = `/onboarding/rename?next=${encodeURIComponent(next)}`;
 
   const supabase = await createClient();
