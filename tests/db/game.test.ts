@@ -392,14 +392,17 @@ describe("friend match", () => {
 });
 
 describe("anti-cheat", () => {
-  test("focus mode: first tab switch warns, second forfeits the question on screen", async () => {
+  test("focus mode: tab switches 1 and 2 warn, the third forfeits the match", async () => {
     const { a, mid } = await rankedMatch();
     await startedAgo(db, mid, 30);
-    expect(await rpc(db, a, "focus_event", [mid, "B"])).toEqual({ status: "warning" });
-    expect(await rpc(db, a, "focus_event", [mid, "B"])).toEqual({ status: "forfeited_question", slot: "B" });
-    expect((await rpc<{ status: string }>(db, a, "submit_answer", [mid, "B", await answerFor(db, mid, "B")])).status).toBe("already_answered");
-    const flags = await db.query(`select reason from flags`);
-    expect(flags.rows).toEqual([{ reason: "tab_switch" }]);
+    expect(await rpc(db, a, "focus_event", [mid, "B"])).toEqual({ status: "warning", strikes: 1 });
+    expect(await rpc(db, a, "focus_event", [mid, "B"])).toEqual({ status: "warning", strikes: 2 });
+    expect(await rpc(db, a, "focus_event", [mid, "B"])).toEqual({ status: "forfeited", strikes: 3 });
+    const m = await db.query<{ status: string; forfeited_by: string | null }>(
+      `select status, forfeited_by from matches where id = $1`,
+      [mid],
+    );
+    expect(m.rows[0]).toEqual({ status: "finished", forfeited_by: a });
   });
 
   test("focus mode is off in friend matches", async () => {
