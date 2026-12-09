@@ -3,7 +3,7 @@ export default function Avatar({ username, size = 96 }: { username: string; size
   return (
     <span
       aria-hidden="true"
-      className="inline-flex flex-none items-center justify-center rounded-full bg-ink font-ui leading-none font-extrabold text-on-ink select-none"
+      className="inline-flex flex-none items-center justify-center rounded-(--radius-full) bg-ink font-ui leading-none font-extrabold text-on-ink select-none"
       style={{ width: size, height: size, fontSize: Math.round(size * 0.46) }}
     >
       {username.charAt(0).toUpperCase()}
