@@ -95,3 +95,52 @@ describe("layout", () => {
     expect(l.hollows).toHaveLength(TOPICS.length * 7);
   });
 });
+
+describe("edge cases", () => {
+  test("rows with a tier outside 1–6 are ignored", () => {
+    const stats = topicStats([
+      { topic: "Algebra", tier: 0, attempted: 5, correct: 5 },
+      { topic: "Algebra", tier: 7, attempted: 5, correct: 5 },
+      { topic: "Algebra", tier: 6, attempted: 2, correct: 1 },
+    ]);
+    expect(stats[0].answers).toBe(2);
+    expect(stats[0].tiers[5]).toEqual({ attempted: 2, correct: 1 });
+    expect(stats[0].tiers.slice(0, 5).every((t) => t.attempted === 0)).toBe(true);
+  });
+
+  test("topic keys ignore surrounding and repeated whitespace", () => {
+    const stats = topicStats([{ topic: "  number   theory ", tier: 1, attempted: 3, correct: 2 }]);
+    expect(stats[1].tiers[0]).toEqual({ attempted: 3, correct: 2 });
+    expect(stats.reduce((s, t) => s + t.answers, 0)).toBe(3);
+  });
+
+  test("boundaries: exactly 60% clears, new player defaults, top label", () => {
+    expect(clearedTier(tiers([3, 5]))).toBe(1);
+    expect(clearedTier(tiers([29, 50]))).toBe(0);
+    const fresh = topicStats([]);
+    expect(defaultTopic(fresh)).toBe(0);
+    expect(overallScore(fresh)).toBe(0);
+    expect(clearsLabel(6)).toBe("ERUDITE");
+  });
+
+  test("a tier answered under 60% is 'tried' and shows its tally", () => {
+    const l = layoutMap(topicStats([{ topic: "Calculus", tier: 3, attempted: 3, correct: 1 }]), 4);
+    expect(l.tierLabels[2]).toMatchObject({ text: "SCH 1/3", state: "tried" });
+    expect(l.tierLabels.filter((t) => t.state === "tried")).toHaveLength(1);
+  });
+
+  test("pulses exist only for a selected topic with data", () => {
+    const stats = topicStats([{ topic: "Calculus", tier: 1, attempted: 4, correct: 4 }]);
+    const l = layoutMap(stats, 4);
+    expect(l.pulses.length).toBeGreaterThan(0);
+    expect(l.hollows).toHaveLength(0);
+    expect(layoutMap(topicStats([]), 4).pulses).toHaveLength(0);
+  });
+
+  test("topics in the top half are flagged above, the bottom ones are not", () => {
+    const l = layoutMap(topicStats([]), 0);
+    expect(l.topics[0].above).toBe(true);
+    expect(l.topics[5].above).toBe(false);
+    expect(l.topics[3].above).toBe(false);
+  });
+});
