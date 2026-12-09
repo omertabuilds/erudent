@@ -7,13 +7,15 @@
  *   { "review_id": "<uuid>" }
  *   → 200 { status: "approved", path } | { status: "rejected", reason } | { status: "pending" }
  *   pending = the check couldn't run (no key, provider down). A person decides later.
+ *   Before the model sees anything, the file's magic bytes must match its declared type
+ *   (else rejected "signature_mismatch"), and APNG / animated WebP are rejected "animated".
  *
  * POST, as a reviewer (header x-review-secret = MEDIA_REVIEW_SECRET):
  *   { "list": true }                                       → { reviews: [...pending, each with a 10-minute preview URL] }
  *   { "review_id": "<uuid>", "decision": "approve" | "reject", "reason"?: "…" }
  */
 
-import { framesFor, MediaShapeError, type FrameImage } from "@/lib/media-frames";
+import { assertStaticMedia, framesFor, MediaShapeError, type FrameImage } from "@/lib/media-frames";
 
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 const MAX_BODY_BYTES = 4 * 1024;
@@ -199,6 +201,7 @@ export async function handleModerateMedia(req: Request, deps: MediaDeps): Promis
   const bytes = await deps.download(review.pending_path);
   let frames: FrameImage[];
   try {
+    assertStaticMedia(bytes, review.mime);
     frames = (deps.frames ?? framesFor)(bytes, review.mime);
   } catch (e) {
     if (e instanceof MediaShapeError) return reply(await decide(review, "rejected", e.message, {}, "auto", null, deps));

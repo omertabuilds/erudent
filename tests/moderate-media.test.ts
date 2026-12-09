@@ -1,7 +1,16 @@
 import { describe, expect, test, vi } from "vitest";
 import { GifWriter } from "omggif";
 import { decode } from "fast-png";
-import { framesFor, gifFrames, MAX_SAMPLES, MediaShapeError, sampleIndexes, shrink } from "@/lib/media-frames";
+import {
+  assertStaticMedia,
+  framesFor,
+  gifFrames,
+  MAX_SAMPLES,
+  MediaShapeError,
+  sampleIndexes,
+  shrink,
+  sniffType,
+} from "@/lib/media-frames";
 import {
   handleModerateMedia,
   judge,
@@ -194,6 +203,79 @@ describe("player check", () => {
     expect((await handleModerateMedia(post({ review_id: "nope" }), d)).status).toBe(400);
     expect((await handleModerateMedia(new Request("http://x", { method: "GET" }), d)).status).toBe(405);
     expect((await handleModerateMedia(new Request("http://x", { method: "POST", body: "{" }), d)).status).toBe(400);
+  });
+});
+
+// Tiny byte fixtures: only the headers and chunks the signature/animation check reads.
+const ascii = (s: string) => Array.from(s, (c) => c.charCodeAt(0));
+const be32 = (n: number) => [(n >>> 24) & 255, (n >>> 16) & 255, (n >>> 8) & 255, n & 255];
+const le32 = (n: number) => [n & 255, (n >>> 8) & 255, (n >>> 16) & 255, (n >>> 24) & 255];
+
+/** A PNG: signature, IHDR, any extra chunks, IDAT, IEND (CRCs zeroed). */
+function makePng(...extra: [string, number[]][]) {
+  const chunk = (type: string, data: number[]) => [...be32(data.length), ...ascii(type), ...data, 0, 0, 0, 0];
+  const chunks = [["IHDR", [...be32(1), ...be32(1), 8, 6, 0, 0, 0]], ...extra, ["IDAT", [0x78, 0x9c, 0, 0]], ["IEND", []]] as [string, number[]][];
+  return new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, ...chunks.flatMap(([t, d]) => chunk(t, d))]);
+}
+
+/** A RIFF/WebP file from [fourcc, data] chunks, each padded to an even length. */
+function makeWebp(...chunks: [string, number[]][]) {
+  const body = [...ascii("WEBP"), ...chunks.flatMap(([c, d]) => [...ascii(c), ...le32(d.length), ...d, ...(d.length % 2 ? [0] : [])])];
+  return new Uint8Array([...ascii("RIFF"), ...le32(body.length), ...body]);
+}
+
+const VP8X = (flags: number): [string, number[]] => ["VP8X", [flags, 0, 0, 0, 0, 0, 0, 0, 0, 0]];
+const VP8: [string, number[]] = ["VP8 ", new Array(10).fill(0)];
+const JPEG = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0, 16, ...ascii("JFIF"), 0, 1, 1, 0, 0, 1, 0, 1, 0, 0, 0xff, 0xd9]);
+
+describe("signature and animation check", () => {
+  const still = (mime: string, bytes: Uint8Array) => {
+    const d = makeDeps({ mime, pending_path: `${ME}/avatar-1.bin` });
+    d.download.mockResolvedValue(bytes);
+    return d;
+  };
+
+  test("PNG bytes declared as JPEG are rejected as signature_mismatch", async () => {
+    const d = still("image/jpeg", makePng());
+    const res = await handleModerateMedia(post({ review_id: REVIEW }), d);
+    expect(await res.json()).toEqual({ status: "rejected", reason: "signature_mismatch" });
+    expect(d.moderate).not.toHaveBeenCalled();
+    expect(d.publish).not.toHaveBeenCalled();
+  });
+
+  test("APNG (acTL chunk) is rejected as animated without asking the model", async () => {
+    const d = still("image/png", makePng(["acTL", [...be32(2), ...be32(0)]]));
+    const res = await handleModerateMedia(post({ review_id: REVIEW }), d);
+    expect(await res.json()).toEqual({ status: "rejected", reason: "animated" });
+    expect(d.moderate).not.toHaveBeenCalled();
+  });
+
+  test("animated WebP (VP8X flag + ANIM/ANMF) is rejected as animated", async () => {
+    const d = still("image/webp", makeWebp(VP8X(0x02), ["ANIM", [0, 0, 0, 0, 0, 0]], ["ANMF", new Array(16).fill(0)]));
+    const res = await handleModerateMedia(post({ review_id: REVIEW }), d);
+    expect(await res.json()).toEqual({ status: "rejected", reason: "animated" });
+    expect(d.moderate).not.toHaveBeenCalled();
+  });
+
+  test.each([
+    ["static PNG", "image/png", makePng(), "png"],
+    ["static WebP with alpha flag", "image/webp", makeWebp(VP8X(0x10), VP8), "webp"],
+    ["JPEG", "image/jpeg", JPEG, "jpg"],
+  ])("%s still passes and goes to the model", async (_n, mime, bytes, ext) => {
+    const d = still(mime, bytes);
+    const res = await handleModerateMedia(post({ review_id: REVIEW }), d);
+    expect(await res.json()).toEqual({ status: "approved", path: `${ME}/avatar-${NOW}.${ext}` });
+    expect(d.moderate).toHaveBeenCalledTimes(1);
+  });
+
+  test("malformed chunk lengths never hang or read out of range", () => {
+    const huge = makePng();
+    huge.set([0xff, 0xff, 0xff, 0xff], 8); // IHDR length 4 GB
+    expect(() => assertStaticMedia(huge, "image/png")).not.toThrow();
+    const cut = makeWebp(VP8X(0x10)).subarray(0, 18);
+    expect(() => assertStaticMedia(cut, "image/webp")).not.toThrow();
+    expect(sniffType(new Uint8Array([1, 2, 3]))).toBeNull();
+    expect(sniffType(makeGif(1))).toBe("image/gif");
   });
 });
 
