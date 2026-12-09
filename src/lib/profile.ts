@@ -95,3 +95,12 @@ export function headToHead(matches: RecentMatch[], viewer: string): HeadToHead |
     lastMatchId: met[0].match_id,
   };
 }
+
+/** Decode a URL segment, or null if it has a malformed percent escape. */
+export function safeDecode(value: string): string | null {
+  try {
+    return decodeURIComponent(value);
+  } catch {
+    return null;
+  }
+}
