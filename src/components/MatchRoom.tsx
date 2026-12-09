@@ -16,6 +16,8 @@ import Workspace, { type Stroke } from "@/components/Workspace";
 const POLL_MS = 1500;
 /** Well under DISCONNECT_AFTER_MS (5s) even with a poll's delay on top, so a live opponent never flickers as gone. */
 const HEARTBEAT_MS = 2000;
+/** Least time between two finish_match calls at time-up. */
+const FINISH_RETRY_MS = 1000;
 /** How often to ask the server whether a silent opponent has passed the 30s forfeit. */
 const CLAIM_FORFEIT_MS = 5000;
 const SLOTS: Slot[] = ["A", "B", "C"];
@@ -57,6 +59,7 @@ export default function MatchRoom({ matchId, header, footer }: { matchId: string
   const [notice, setNotice] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const finishing = useRef(false);
+  const lastFinishAt = useRef(0);
   const [places, setPlaces] = useState<Record<string, number | null>>({});
   const [focusView, setFocusView] = useState(false);
   const [workspace, setWorkspace] = useState<"scratch" | "draw">("scratch");
@@ -126,9 +129,12 @@ export default function MatchRoom({ matchId, header, footer }: { matchId: string
   }, [phase, sb, matchId, match?.mode, refresh]);
 
   // Time's up: ask the server to close the match (safe to call more than once).
+  // At most once a second: if this device's clock runs a little ahead, the server still says
+  // "active" and the 250 ms tick would otherwise send finish_match four times a second.
   useEffect(() => {
-    if (phase === "live" && endsAt && serverNow >= endsAt && !finishing.current) {
+    if (phase === "live" && endsAt && serverNow >= endsAt && !finishing.current && Date.now() - lastFinishAt.current >= FINISH_RETRY_MS) {
       finishing.current = true;
+      lastFinishAt.current = Date.now();
       api.finishMatch(sb, matchId).then(setMatch).catch(() => {}).finally(() => { finishing.current = false; });
     }
   }, [phase, endsAt, serverNow, sb, matchId]);
