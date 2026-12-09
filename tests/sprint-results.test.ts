@@ -31,7 +31,10 @@ describe("solveTimes", () => {
   const problems = generateSprintProblems("seed", 200, settings);
 
   test("agrees with the server's replay, backspaces and late keys included", () => {
-    const keylog = typed(problems, 200);
+    let t = 0;
+    const keylog: KeyPress[] = problems
+      .flatMap((p) => ["0", "Backspace", ...String(p.answer)])
+      .map((k, i) => ({ t: (t += 150 + (i % 5) * 50), k }));
     expect(keylog[keylog.length - 1].t).toBeGreaterThan(MS);
     const inGrace = keylog.filter((e) => e.t <= MS + 5000);
     const verified = verifySprintRun({
@@ -46,8 +49,10 @@ describe("solveTimes", () => {
     expect(solves).toHaveLength(verified.score);
     expect(solves.map((s) => s.problem.index)).toEqual(solves.map((_, i) => i));
     // Every key counts towards the problem it was typed on.
-    expect(solves[0].ms).toBe((2 + String(problems[0].answer).length) * 200);
-    expect(solves[1].ms).toBe((2 + String(problems[1].answer).length) * 200);
+    const n0 = 2 + String(problems[0].answer).length;
+    const n1 = 2 + String(problems[1].answer).length;
+    expect(solves[0].ms).toBe(keylog[n0 - 1].t);
+    expect(solves[1].ms).toBe(keylog[n0 + n1 - 1].t - keylog[n0 - 1].t);
   });
 
   test("an answer finished at the deadline doesn't count", () => {

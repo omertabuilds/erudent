@@ -46,7 +46,7 @@ describe("replay", () => {
     const keylog: SprintKeyEvent[] = [];
     let t = 0;
     for (const p of generateSprintProblems("unit", 25)) {
-      for (const k of String(p.answer)) keylog.push({ t: (t += 300), k });
+      for (const k of String(p.answer)) keylog.push({ t: (t += 250 + (keylog.length % 5) * 50), k });
     }
     const honest = { seed: "unit", settings: DEFAULT_SPRINT_SETTINGS, keylog, clientMeta: META };
     expect(verifySprintRun(honest)).toEqual(ok(25));
