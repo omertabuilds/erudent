@@ -95,12 +95,61 @@ export function gifFrames(bytes: Uint8Array, max = MAX_SAMPLES): { frames: Frame
   return { frames, count };
 }
 
-/** What the model sees for one upload. */
-export function framesFor(bytes: Uint8Array, mime: string): FrameImage[] {
-  if (mime === "image/gif") return gifFrames(bytes).frames;
-  if ((STILL_TYPES as readonly string[]).includes(mime)) {
-    if (bytes.length === 0) throw new MediaShapeError("unreadable");
-    return [{ mime, base64: toBase64(bytes) }];
+const ascii = (bytes: Uint8Array, at: number, len: number) => String.fromCharCode(...bytes.subarray(at, at + len));
+
+/** The format the bytes really are, from their signature. The declared type is the player's word. */
+export function sniffType(bytes: Uint8Array): MediaType | null {
+  if (isGif(bytes)) return "image/gif";
+  if (bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) return "image/jpeg";
+  if (bytes.length >= 8 && bytes[0] === 0x89 && ascii(bytes, 1, 3) === "PNG" && bytes[4] === 0x0d && bytes[5] === 0x0a) {
+    return "image/png";
   }
-  throw new MediaShapeError("wrong_type");
+  if (bytes.length >= 12 && ascii(bytes, 0, 4) === "RIFF" && ascii(bytes, 8, 4) === "WEBP") return "image/webp";
+  return null;
+}
+
+/**
+ * True for an animated PNG (an acTL chunk) or animated WebP (VP8X with the animation flag, or an
+ * ANIM chunk). The model sees only the first frame of these, so later frames would go unchecked.
+ * The browser re-encodes every still to one frame before uploading, so an honest upload never is.
+ */
+export function isAnimatedStill(bytes: Uint8Array, type: MediaType): boolean {
+  if (type === "image/png") {
+    // Chunks: 4-byte length, 4-byte type, data, 4-byte CRC. acTL must come before the first IDAT.
+    let at = 8;
+    while (at + 8 <= bytes.length) {
+      const len = ((bytes[at] << 24) | (bytes[at + 1] << 16) | (bytes[at + 2] << 8) | bytes[at + 3]) >>> 0;
+      const kind = ascii(bytes, at + 4, 4);
+      if (kind === "acTL") return true;
+      if (kind === "IDAT" || kind === "IEND") return false;
+      at += 12 + len;
+    }
+    return false;
+  }
+  if (type === "image/webp") {
+    if (ascii(bytes, 12, 4) === "VP8X" && bytes.length > 20 && (bytes[20] & 0x02) !== 0) return true;
+    // Chunks after the 12-byte header: 4-byte FourCC, 4-byte little-endian size, data padded to even.
+    let at = 12;
+    while (at + 8 <= bytes.length) {
+      const kind = ascii(bytes, at, 4);
+      if (kind === "ANIM" || kind === "ANMF") return true;
+      const len = (bytes[at + 4] | (bytes[at + 5] << 8) | (bytes[at + 6] << 16) | (bytes[at + 7] << 24)) >>> 0;
+      at += 8 + len + (len % 2);
+    }
+  }
+  return false;
+}
+
+/**
+ * What the model sees for one upload. The bytes must really be the declared type: a GIF sent as
+ * "image/png" would otherwise be checked on its first frame only and then play in full, because
+ * browsers sniff the format of an <img> and ignore the stored content type.
+ */
+export function framesFor(bytes: Uint8Array, mime: string): FrameImage[] {
+  if (!(MEDIA_TYPES as readonly string[]).includes(mime)) throw new MediaShapeError("wrong_type");
+  if (bytes.length === 0) throw new MediaShapeError("unreadable");
+  if (sniffType(bytes) !== mime) throw new MediaShapeError("wrong_type");
+  if (mime === "image/gif") return gifFrames(bytes).frames;
+  if (isAnimatedStill(bytes, mime as MediaType)) throw new MediaShapeError("animated_still");
+  return [{ mime, base64: toBase64(bytes) }];
 }

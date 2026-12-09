@@ -1,7 +1,16 @@
 import { describe, expect, test, vi } from "vitest";
 import { GifWriter } from "omggif";
 import { decode } from "fast-png";
-import { framesFor, gifFrames, MAX_SAMPLES, MediaShapeError, sampleIndexes, shrink } from "@/lib/media-frames";
+import {
+  framesFor,
+  gifFrames,
+  isAnimatedStill,
+  MAX_SAMPLES,
+  MediaShapeError,
+  sampleIndexes,
+  shrink,
+  sniffType,
+} from "@/lib/media-frames";
 import {
   handleModerateMedia,
   judge,
@@ -68,9 +77,58 @@ describe("frame sampling", () => {
   });
 
   test("stills go to the model as they are", () => {
-    expect(framesFor(new Uint8Array([1, 2, 3]), "image/webp")).toEqual([{ mime: "image/webp", base64: "AQID" }]);
+    const webp = stillWebp();
+    expect(framesFor(webp, "image/webp")).toEqual([{ mime: "image/webp", base64: Buffer.from(webp).toString("base64") }]);
+    expect(framesFor(stillPng(), "image/png")).toHaveLength(1);
+    expect(framesFor(new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0, 0x10]), "image/jpeg")).toHaveLength(1);
+  });
+
+  test("the bytes must be the declared type: a GIF sent as a still is refused", () => {
+    // Browsers sniff an <img>'s real format, so a GIF stored as "image/png" would play every frame
+    // after only the first one was checked.
+    expect(() => framesFor(makeGif(3), "image/png")).toThrow("wrong_type");
+    expect(() => framesFor(makeGif(3), "image/webp")).toThrow("wrong_type");
+    expect(() => framesFor(makeGif(3), "image/jpeg")).toThrow("wrong_type");
+    expect(() => framesFor(stillPng(), "image/webp")).toThrow("wrong_type");
+    expect(() => framesFor(new Uint8Array([1, 2, 3]), "image/webp")).toThrow("wrong_type");
+  });
+
+  test("animated PNG and WebP are refused: the model would only see their first frame", () => {
+    expect(() => framesFor(stillPng(true), "image/png")).toThrow("animated_still");
+    expect(() => framesFor(stillWebp("VP8X"), "image/webp")).toThrow("animated_still");
+    expect(() => framesFor(stillWebp("ANIM"), "image/webp")).toThrow("animated_still");
+    expect(isAnimatedStill(stillPng(), "image/png")).toBe(false);
+    expect(isAnimatedStill(stillWebp(), "image/webp")).toBe(false);
+    expect(sniffType(makeGif(1))).toBe("image/gif");
   });
 });
+
+function chunkPng(kind: string, data: number[] = []) {
+  const len = data.length;
+  return [(len >>> 24) & 255, (len >>> 16) & 255, (len >>> 8) & 255, len & 255, ...Buffer.from(kind), ...data, 0, 0, 0, 0];
+}
+
+/** Just enough PNG for the sniffer: signature, IHDR, optional acTL, IDAT, IEND. CRCs are zero. */
+function stillPng(animated = false) {
+  return new Uint8Array([
+    0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a,
+    ...chunkPng("IHDR", new Array(13).fill(0)),
+    ...(animated ? chunkPng("acTL", new Array(8).fill(0)) : []),
+    ...chunkPng("IDAT", [0]),
+    ...chunkPng("IEND"),
+  ]);
+}
+
+/** Just enough WebP for the sniffer. "VP8X" sets the animation flag; "ANIM" adds an ANIM chunk. */
+function stillWebp(animated: "VP8X" | "ANIM" | null = null) {
+  const body =
+    animated === "VP8X"
+      ? [...Buffer.from("VP8X"), 10, 0, 0, 0, 0x02, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+      : animated === "ANIM"
+        ? [...Buffer.from("ANIM"), 6, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+        : [...Buffer.from("VP8 "), 2, 0, 0, 0, 0, 0];
+  return new Uint8Array([...Buffer.from("RIFF"), 0, 0, 0, 0, ...Buffer.from("WEBP"), ...body]);
+}
 
 describe("judge", () => {
   const v = (scores: Record<string, number>, flagged = false): FrameVerdict => ({ flagged, scores });
