@@ -1,0 +1,1206 @@
+{
+  "bank": "Medicine Practice Bank",
+  "discipline": "medicine",
+  "version": "v0",
+  "note": "Original questions. Drafts: imported inactive. Practice-only; ranked needs human approval in the Question Bank.",
+  "questions": [
+    {
+      "ID": "MED-001",
+      "Status": "Draft",
+      "Pool": "practice",
+      "Topic": "Biochemistry",
+      "Subtopic": "Amino Acids & Proteins",
+      "Difficulty": "Easy",
+      "Tier": 1,
+      "Question": "Which standard amino acid has an α-carbon that is NOT a chiral center?",
+      "Choices": [
+        "Alanine",
+        "Serine",
+        "Glycine",
+        "Proline",
+        "Valine"
+      ],
+      "Answer": "C",
+      "Solution": "Glycine's side chain is a hydrogen atom, so its α-carbon carries two identical H substituents and is achiral. Every other standard amino acid has four different groups on the α-carbon.",
+      "Reference": "Amino acid structure and stereochemistry (standard biochemistry texts)."
+    },
+    {
+      "ID": "MED-002",
+      "Status": "Draft",
+      "Pool": "practice",
+      "Topic": "Biochemistry",
+      "Subtopic": "Enzymes & Kinetics",
+      "Difficulty": "Easy",
+      "Tier": 2,
+      "Question": "In Michaelis–Menten kinetics, the Michaelis constant (Km) equals the substrate concentration at which:",
+      "Choices": [
+        "The reaction velocity equals Vmax",
+        "The enzyme is fully saturated",
+        "The reaction velocity is half of Vmax",
+        "Half of the substrate has been converted to product",
+        "The reaction reaches equilibrium"
+      ],
+      "Answer": "C",
+      "Solution": "Setting v = Vmax/2 in v = Vmax[S]/(Km + [S]) gives [S] = Km. Km is a substrate concentration, not a fraction of substrate consumed, and saturation (v → Vmax) only occurs when [S] ≫ Km.",
+      "Reference": "Michaelis–Menten equation."
+    },
+    {
+      "ID": "MED-003",
+      "Status": "Draft",
+      "Pool": "practice",
+      "Topic": "Biochemistry",
+      "Subtopic": "Enzymes & Kinetics",
+      "Difficulty": "Medium",
+      "Tier": 3,
+      "Question": "A drug binds reversibly to an enzyme's active site, competing with the substrate. Compared with the uninhibited enzyme, how do apparent Km and Vmax change?",
+      "Choices": [
+        "Km is unchanged; Vmax decreases",
+        "Km decreases; Vmax decreases",
+        "Km increases; Vmax decreases",
+        "Km increases; Vmax is unchanged",
+        "Km decreases; Vmax is unchanged"
+      ],
+      "Answer": "D",
+      "Solution": "A competitive inhibitor raises the apparent Km (more substrate is needed for half-maximal velocity), but very high [S] outcompetes it, so Vmax is unchanged. Noncompetitive inhibition lowers Vmax with Km unchanged; uncompetitive inhibition lowers both.",
+      "Reference": "Enzyme inhibition kinetics (Lineweaver–Burk analysis)."
+    },
+    {
+      "ID": "MED-004",
+      "Status": "Draft",
+      "Pool": "practice",
+      "Topic": "Biochemistry",
+      "Subtopic": "Carbohydrate Metabolism",
+      "Difficulty": "Medium",
+      "Tier": 3,
+      "Question": "What is the net ATP yield when one molecule of glucose is converted to two molecules of lactate by anaerobic glycolysis?",
+      "Choices": [
+        "1 ATP",
+        "4 ATP",
+        "30–32 ATP",
+        "36–38 ATP",
+        "2 ATP"
+      ],
+      "Answer": "E",
+      "Solution": "Glycolysis uses 2 ATP (hexokinase, PFK-1) and makes 4 ATP (phosphoglycerate kinase, pyruvate kinase) for a net 2. Lactate dehydrogenase regenerates NAD+ from the 2 NADH, so no extra ATP comes from them. 4 is the gross yield; 30–38 counts full aerobic oxidation.",
+      "Reference": "Glycolysis stoichiometry."
+    },
+    {
+      "ID": "MED-005",
+      "Status": "Draft",
+      "Pool": "practice",
+      "Topic": "Biochemistry",
+      "Subtopic": "Carbohydrate Metabolism",
+      "Difficulty": "Medium",
+      "Tier": 4,
+      "Question": "Which enzyme catalyzes the committed, rate-limiting step of glycolysis?",
+      "Choices": [
+        "Hexokinase",
+        "Pyruvate kinase",
+        "Phosphofructokinase-1",
+        "Glyceraldehyde-3-phosphate dehydrogenase",
+        "Aldolase"
+      ],
+      "Answer": "C",
+      "Solution": "PFK-1 converts fructose-6-phosphate to fructose-1,6-bisphosphate, the first step committed to glycolysis. It is allosterically inhibited by ATP and citrate and activated by AMP and fructose-2,6-bisphosphate. Hexokinase's product (glucose-6-phosphate) can still enter glycogen synthesis or the pentose phosphate pathway.",
+      "Reference": "Regulation of glycolysis."
+    },
+    {
+      "ID": "MED-006",
+      "Status": "Draft",
+      "Pool": "practice",
+      "Topic": "Biochemistry",
+      "Subtopic": "Lipid Metabolism",
+      "Difficulty": "Medium",
+      "Tier": 3,
+      "Question": "To undergo β-oxidation, long-chain fatty acyl groups cross the inner mitochondrial membrane after being transferred to which molecule?",
+      "Choices": [
+        "Coenzyme A",
+        "Biotin",
+        "Albumin",
+        "Acetyl-CoA",
+        "Carnitine"
+      ],
+      "Answer": "E",
+      "Solution": "Carnitine palmitoyltransferase I moves the acyl group from CoA to carnitine; the acylcarnitine is carried across the inner membrane and CPT II transfers it back to CoA in the matrix. Acyl-CoA itself cannot cross. Albumin carries fatty acids in plasma; biotin is a carboxylation cofactor.",
+      "Reference": "Carnitine shuttle in fatty acid oxidation."
+    },
+    {
+      "ID": "MED-007",
+      "Status": "Draft",
+      "Pool": "practice",
+      "Topic": "Biochemistry",
+      "Subtopic": "Bioenergetics & Oxidative Phosphorylation",
+      "Difficulty": "Hard",
+      "Tier": 5,
+      "Question": "A firefighter is brought in after a house fire with confusion and lactic acidosis. Venous blood is unusually well oxygenated, and tissue O2 consumption is low despite normal arterial PO2. Hydrogen cyanide is suspected. Which component of oxidative phosphorylation does cyanide directly inhibit?",
+      "Choices": [
+        "Complex I (NADH dehydrogenase)",
+        "Complex III (cytochrome bc1)",
+        "Complex IV (cytochrome c oxidase)",
+        "ATP synthase (Complex V)",
+        "Uncoupling protein 1 (thermogenin)"
+      ],
+      "Answer": "C",
+      "Solution": "Cyanide binds the ferric heme a3 of cytochrome c oxidase, blocking transfer of electrons to O2. Cells can't use oxygen, so venous O2 stays high and metabolism shifts to anaerobic glycolysis (lactic acidosis). Rotenone blocks Complex I, antimycin A blocks Complex III, oligomycin blocks ATP synthase.",
+      "Reference": "Electron transport chain inhibitors; cyanide toxicity."
+    },
+    {
+      "ID": "MED-008",
+      "Status": "Draft",
+      "Pool": "practice",
+      "Topic": "Biochemistry",
+      "Subtopic": "Enzymes & Kinetics",
+      "Difficulty": "Hard",
+      "Tier": 5,
+      "Question": "An enzyme follows Michaelis–Menten kinetics with Km = 2 mM and Vmax = 100 µmol/min. What is the initial velocity at a substrate concentration of 6 mM?",
+      "Choices": [
+        "75 µmol/min",
+        "25 µmol/min",
+        "50 µmol/min",
+        "67 µmol/min",
+        "100 µmol/min"
+      ],
+      "Answer": "A",
+      "Solution": "v = Vmax[S]/(Km + [S]) = 100 × 6/(2 + 6) = 100 × 0.75 = 75 µmol/min. 50 would be the velocity at [S] = Km; 100 is only approached as [S] → ∞.",
+      "Reference": "Michaelis–Menten equation."
+    },
+    {
+      "ID": "MED-009",
+      "Status": "Draft",
+      "Pool": "practice",
+      "Topic": "Cell & Molecular Biology",
+      "Subtopic": "Cell Structure & Organelles",
+      "Difficulty": "Easy",
+      "Tier": 1,
+      "Question": "In which part of a eukaryotic cell is most ribosomal RNA transcribed and assembled into ribosomal subunits?",
+      "Choices": [
+        "Rough endoplasmic reticulum",
+        "Nucleolus",
+        "Golgi apparatus",
+        "Cytosol",
+        "Mitochondrial matrix"
+      ],
+      "Answer": "B",
+      "Solution": "RNA polymerase I transcribes the large rRNA precursor in the nucleolus, where it is processed and joined with ribosomal proteins into subunits that are then exported. Rough ER hosts ribosomes translating secretory proteins but does not make them.",
+      "Reference": "Nuclear structure and ribosome biogenesis."
+    },
+    {
+      "ID": "MED-010",
+      "Status": "Draft",
+      "Pool": "practice",
+      "Topic": "Cell & Molecular Biology",
+      "Subtopic": "Membranes & Transport",
+      "Difficulty": "Easy",
+      "Tier": 2,
+      "Question": "For each ATP hydrolyzed, the Na+/K+-ATPase moves:",
+      "Choices": [
+        "2 Na+ out of the cell and 3 K+ into the cell",
+        "3 Na+ out of the cell and 2 K+ into the cell",
+        "3 Na+ into the cell and 2 K+ out of the cell",
+        "1 Na+ out of the cell and 1 K+ into the cell",
+        "3 Na+ out of the cell and 3 K+ into the cell"
+      ],
+      "Answer": "B",
+      "Solution": "The pump exports 3 Na+ and imports 2 K+ per ATP, a net export of one positive charge (electrogenic). This maintains low intracellular Na+ and high intracellular K+.",
+      "Reference": "Primary active transport (Na+/K+-ATPase)."
+    },
+    {
+      "ID": "MED-011",
+      "Status": "Draft",
+      "Pool": "practice",
+      "Topic": "Cell & Molecular Biology",
+      "Subtopic": "Cell Cycle & Division",
+      "Difficulty": "Medium",
+      "Tier": 3,
+      "Question": "During which phase do homologous chromosomes separate and move to opposite poles?",
+      "Choices": [
+        "Anaphase II",
+        "Anaphase I",
+        "Metaphase I",
+        "Prophase I",
+        "Anaphase of mitosis"
+      ],
+      "Answer": "B",
+      "Solution": "In meiosis I, homologous pairs (each still two sister chromatids) separate at anaphase I, making the cells haploid. Sister chromatids separate in anaphase II and in mitotic anaphase. Homologs pair and cross over in prophase I and line up in metaphase I.",
+      "Reference": "Meiosis."
+    },
+    {
+      "ID": "MED-012",
+      "Status": "Draft",
+      "Pool": "practice",
+      "Topic": "Cell & Molecular Biology",
+      "Subtopic": "Gene Expression",
+      "Difficulty": "Medium",
+      "Tier": 4,
+      "Question": "As a secretory protein's N-terminal signal sequence emerges from the ribosome, which molecule binds it first, pausing translation and targeting the ribosome to the ER?",
+      "Choices": [
+        "Sec61 translocon",
+        "Signal recognition particle (SRP)",
+        "Ubiquitin",
+        "KDEL receptor",
+        "Mannose-6-phosphate receptor"
+      ],
+      "Answer": "B",
+      "Solution": "SRP binds the signal sequence and the ribosome, arrests elongation, and docks on the SRP receptor in the ER membrane; only then is the chain handed to the Sec61 translocon. Ubiquitin tags proteins for proteasomal degradation, the KDEL receptor retrieves ER-resident proteins, and the M6P receptor sorts lysosomal enzymes in the Golgi.",
+      "Reference": "Cotranslational protein targeting."
+    },
+    {
+      "ID": "MED-013",
+      "Status": "Draft",
+      "Pool": "practice",
+      "Topic": "Cell & Molecular Biology",
+      "Subtopic": "Lab Techniques",
+      "Difficulty": "Medium",
+      "Tier": 3,
+      "Question": "A researcher wants to compare the amount of a specific mRNA in liver versus muscle tissue by separating RNA on a gel and probing it. Which technique is this?",
+      "Choices": [
+        "Southern blot",
+        "Northern blot",
+        "Western blot",
+        "ELISA",
+        "Sanger sequencing"
+      ],
+      "Answer": "B",
+      "Solution": "Northern blots detect RNA; Southern blots detect DNA; Western blots and ELISA detect proteins. Sanger sequencing reads a DNA sequence but does not measure an mRNA's abundance.",
+      "Reference": "Blotting techniques."
+    },
+    {
+      "ID": "MED-014",
+      "Status": "Draft",
+      "Pool": "practice",
+      "Topic": "Cell & Molecular Biology",
+      "Subtopic": "Cell Signaling",
+      "Difficulty": "Medium",
+      "Tier": 4,
+      "Question": "A hormone binds a Gq-coupled receptor and activates phospholipase C. Which second messenger directly triggers Ca2+ release from the endoplasmic reticulum?",
+      "Choices": [
+        "Diacylglycerol (DAG)",
+        "Inositol 1,4,5-trisphosphate (IP3)",
+        "Cyclic AMP",
+        "Cyclic GMP",
+        "Phosphatidylinositol 4,5-bisphosphate (PIP2)"
+      ],
+      "Answer": "B",
+      "Solution": "PLC cleaves PIP2 into IP3 and DAG. IP3 opens IP3-gated Ca2+ channels on the ER; DAG stays in the membrane and (with Ca2+) activates protein kinase C. cAMP is the Gs/Gi pathway messenger.",
+      "Reference": "G protein-coupled receptor signaling."
+    },
+    {
+      "ID": "MED-015",
+      "Status": "Draft",
+      "Pool": "practice",
+      "Topic": "Cell & Molecular Biology",
+      "Subtopic": "Membranes & Transport",
+      "Difficulty": "Hard",
+      "Tier": 5,
+      "Question": "Red blood cells are placed in a solution of 300 mOsm/L urea with no other solutes. Urea crosses red cell membranes readily. What happens to the cells?",
+      "Choices": [
+        "Nothing, because the solution is isosmotic with plasma",
+        "They shrink, because water leaves by osmosis",
+        "They swell and lyse, because urea enters and water follows it",
+        "They swell briefly, then return to normal volume",
+        "They shrink briefly, then return to normal volume"
+      ],
+      "Answer": "C",
+      "Solution": "Isosmotic is not the same as isotonic. Urea is a permeant (ineffective) osmole: it diffuses into the cells until its concentration equalizes, which adds to intracellular osmolarity; water then enters and the cells swell and hemolyze. Effectively, the cells are in a hypotonic solution.",
+      "Reference": "Osmolarity vs tonicity; effective vs ineffective osmoles."
+    },
+    {
+      "ID": "MED-016",
+      "Status": "Draft",
+      "Pool": "practice",
+      "Topic": "Physiology",
+      "Subtopic": "Cardiovascular",
+      "Difficulty": "Easy",
+      "Tier": 2,
+      "Question": "A resting adult has a heart rate of 70 beats/min and a stroke volume of 70 mL. What is the cardiac output?",
+      "Choices": [
+        "1.0 L/min",
+        "4.9 L/min",
+        "7.0 L/min",
+        "49 L/min",
+        "140 mL/min"
+      ],
+      "Answer": "B",
+      "Solution": "Cardiac output = heart rate × stroke volume = 70 /min × 70 mL = 4,900 mL/min ≈ 4.9 L/min.",
+      "Reference": "Cardiac output equation."
+    },
+    {
+      "ID": "MED-017",
+      "Status": "Draft",
+      "Pool": "practice",
+      "Topic": "Physiology",
+      "Subtopic": "Gastrointestinal",
+      "Difficulty": "Easy",
+      "Tier": 2,
+      "Question": "Acidic chyme entering the duodenum stimulates S cells to release a hormone that increases pancreatic bicarbonate secretion. Which hormone?",
+      "Choices": [
+        "Cholecystokinin",
+        "Gastrin",
+        "Glucose-dependent insulinotropic peptide (GIP)",
+        "Secretin",
+        "Motilin"
+      ],
+      "Answer": "D",
+      "Solution": "Duodenal S cells release secretin when luminal pH falls; it stimulates bicarbonate-rich fluid from pancreatic ductal cells, neutralizing acid. CCK (I cells) drives enzyme secretion and gallbladder contraction; gastrin (G cells) stimulates gastric acid.",
+      "Reference": "Gastrointestinal hormones."
+    },
+    {
+      "ID": "MED-018",
+      "Status": "Draft",
+      "Pool": "practice",
+      "Topic": "Physiology",
+      "Subtopic": "Renal",
+      "Difficulty": "Easy",
+      "Tier": 2,
+      "Question": "Which hormone increases insertion of aquaporin-2 water channels into the apical membrane of collecting duct principal cells?",
+      "Choices": [
+        "Antidiuretic hormone (vasopressin)",
+        "Aldosterone",
+        "Atrial natriuretic peptide",
+        "Oxytocin",
+        "Renin"
+      ],
+      "Answer": "A",
+      "Solution": "ADH acts on V2 receptors (Gs → cAMP → PKA), driving aquaporin-2 insertion and water reabsorption. Aldosterone increases Na+ reabsorption via ENaC; ANP promotes natriuresis; renin is an enzyme, not a hormone acting on the tubule.",
+      "Reference": "Renal water handling."
+    },
+    {
+      "ID": "MED-019",
+      "Status": "Draft",
+      "Pool": "practice",
+      "Topic": "Physiology",
+      "Subtopic": "Respiratory",
+      "Difficulty": "Medium",
+      "Tier": 3,
+      "Question": "Which of the following shifts the oxygen–hemoglobin dissociation curve to the RIGHT?",
+      "Choices": [
+        "Decreased body temperature",
+        "Alkalosis",
+        "Increased 2,3-bisphosphoglycerate",
+        "Carbon monoxide",
+        "Fetal hemoglobin"
+      ],
+      "Answer": "C",
+      "Solution": "A right shift (lower O2 affinity, more unloading) comes from ↑CO2, ↑H+ (↓pH), ↑temperature, and ↑2,3-BPG. Cold, alkalosis, carbon monoxide, and fetal hemoglobin (which binds 2,3-BPG poorly) all shift the curve left.",
+      "Reference": "Oxygen–hemoglobin dissociation curve; Bohr effect."
+    },
+    {
+      "ID": "MED-020",
+      "Status": "Draft",
+      "Pool": "practice",
+      "Topic": "Physiology",
+      "Subtopic": "Nervous System",
+      "Difficulty": "Medium",
+      "Tier": 4,
+      "Question": "The absolute refractory period of a neuronal action potential is mainly due to:",
+      "Choices": [
+        "Opening of voltage-gated K+ channels",
+        "Activity of the Na+/K+-ATPase",
+        "Closure of voltage-gated Ca2+ channels",
+        "Influx of Cl− through GABA-A receptors",
+        "Inactivation of voltage-gated Na+ channels"
+      ],
+      "Answer": "E",
+      "Solution": "After opening, voltage-gated Na+ channels enter an inactivated state (inactivation gate closed) and cannot reopen until the membrane repolarizes, so no stimulus can fire a second spike. Delayed K+ channel opening contributes to the later relative refractory period.",
+      "Reference": "Action potential physiology."
+    },
+    {
+      "ID": "MED-021",
+      "Status": "Draft",
+      "Pool": "practice",
+      "Topic": "Physiology",
+      "Subtopic": "Acid-Base",
+      "Difficulty": "Hard",
+      "Tier": 5,
+      "Question": "A patient with an opioid overdose is breathing 6 times per minute. Arterial blood gas: pH 7.25, PaCO2 60 mmHg, HCO3− 26 mEq/L. What is the acid–base disturbance?",
+      "Choices": [
+        "Chronic respiratory acidosis",
+        "Metabolic acidosis with respiratory compensation",
+        "Respiratory alkalosis",
+        "Acute respiratory acidosis",
+        "Metabolic alkalosis"
+      ],
+      "Answer": "D",
+      "Solution": "pH < 7.35 with high PaCO2 means respiratory acidosis. In the acute phase HCO3− rises only ~1 mEq/L per 10 mmHg of PaCO2 (24 → 26), matching this gas; chronic renal compensation would raise HCO3− ~3.5–4 per 10 mmHg (to ~31–32). Hypoventilation from opioids fits an acute cause.",
+      "Reference": "Acid–base compensation rules."
+    },
+    {
+      "ID": "MED-022",
+      "Status": "Draft",
+      "Pool": "practice",
+      "Topic": "Physiology",
+      "Subtopic": "Endocrine",
+      "Difficulty": "Medium",
+      "Tier": 3,
+      "Question": "Insulin increases glucose uptake into skeletal muscle and adipose tissue mainly by causing translocation of which transporter to the cell membrane?",
+      "Choices": [
+        "GLUT1",
+        "GLUT2",
+        "SGLT1",
+        "GLUT4",
+        "GLUT5"
+      ],
+      "Answer": "D",
+      "Solution": "GLUT4 sits in intracellular vesicles and moves to the plasma membrane in response to insulin (and exercise in muscle). GLUT1 is basal and insulin-independent, GLUT2 serves liver/β-cells, SGLT1 is Na+-coupled in the gut, GLUT5 carries fructose.",
+      "Reference": "Insulin action; glucose transporters."
+    },
+    {
+      "ID": "MED-023",
+      "Status": "Draft",
+      "Pool": "practice",
+      "Topic": "Physiology",
+      "Subtopic": "Cardiovascular",
+      "Difficulty": "Medium",
+      "Tier": 4,
+      "Question": "During which phase of the cardiac cycle are all four valves closed while left ventricular pressure rises rapidly?",
+      "Choices": [
+        "Rapid ejection",
+        "Isovolumetric relaxation",
+        "Isovolumetric contraction",
+        "Rapid ventricular filling",
+        "Atrial systole"
+      ],
+      "Answer": "C",
+      "Solution": "After the mitral valve closes (S1) and before the aortic valve opens, the ventricle contracts with no volume change, so pressure climbs. In isovolumetric relaxation all valves are also closed but pressure falls.",
+      "Reference": "Cardiac cycle (Wiggers diagram)."
+    },
+    {
+      "ID": "MED-024",
+      "Status": "Draft",
+      "Pool": "practice",
+      "Topic": "Physiology",
+      "Subtopic": "Renal",
+      "Difficulty": "Hard",
+      "Tier": 5,
+      "Question": "Inulin is freely filtered and neither reabsorbed nor secreted. Urine inulin is 30 mg/mL, urine flow is 1 mL/min, and plasma inulin is 0.25 mg/mL. What is the glomerular filtration rate?",
+      "Choices": [
+        "7.5 mL/min",
+        "30 mL/min",
+        "60 mL/min",
+        "120 mL/min",
+        "240 mL/min"
+      ],
+      "Answer": "D",
+      "Solution": "Clearance = (U × V)/P = (30 mg/mL × 1 mL/min)/0.25 mg/mL = 120 mL/min. Because inulin is only filtered, its clearance equals GFR.",
+      "Reference": "Renal clearance."
+    },
+    {
+      "ID": "MED-025",
+      "Status": "Draft",
+      "Pool": "practice",
+      "Topic": "Anatomy",
+      "Subtopic": "Thorax & Heart",
+      "Difficulty": "Easy",
+      "Tier": 1,
+      "Question": "Which valve lies between the left atrium and the left ventricle?",
+      "Choices": [
+        "Tricuspid valve",
+        "Aortic valve",
+        "Mitral (bicuspid) valve",
+        "Pulmonary valve"
+      ],
+      "Answer": "C",
+      "Solution": "The mitral valve guards the left atrioventricular orifice. The tricuspid is the right AV valve; the aortic and pulmonary are the semilunar outflow valves.",
+      "Reference": "Cardiac anatomy."
+    },
+    {
+      "ID": "MED-026",
+      "Status": "Draft",
+      "Pool": "practice",
+      "Topic": "Anatomy",
+      "Subtopic": "Upper & Lower Limb",
+      "Difficulty": "Medium",
+      "Tier": 3,
+      "Question": "After an axillary lymph node dissection, a patient's scapula protrudes posteriorly (\"wings\") when she pushes against a wall. Which nerve was most likely injured?",
+      "Choices": [
+        "Axillary nerve",
+        "Long thoracic nerve",
+        "Thoracodorsal nerve",
+        "Suprascapular nerve",
+        "Musculocutaneous nerve"
+      ],
+      "Answer": "B",
+      "Solution": "The long thoracic nerve (C5–C7) runs along the lateral chest wall and supplies serratus anterior, which holds the scapula against the thorax. Its injury causes medial winging. Thoracodorsal supplies latissimus dorsi, axillary supplies deltoid/teres minor.",
+      "Reference": "Brachial plexus injuries."
+    },
+    {
+      "ID": "MED-027",
+      "Status": "Draft",
+      "Pool": "practice",
+      "Topic": "Anatomy",
+      "Subtopic": "Histology",
+      "Difficulty": "Easy",
+      "Tier": 2,
+      "Question": "The lining of the urinary bladder, which stretches as the bladder fills, is made of which epithelium?",
+      "Choices": [
+        "Simple squamous epithelium",
+        "Simple columnar epithelium",
+        "Keratinized stratified squamous epithelium",
+        "Transitional epithelium (urothelium)",
+        "Pseudostratified ciliated columnar epithelium"
+      ],
+      "Answer": "D",
+      "Solution": "Urothelium lines the renal pelvis, ureters, bladder and proximal urethra; its dome-shaped umbrella cells flatten when stretched. Pseudostratified ciliated columnar lines the airways.",
+      "Reference": "Epithelial tissue types."
+    },
+    {
+      "ID": "MED-028",
+      "Status": "Draft",
+      "Pool": "practice",
+      "Topic": "Anatomy",
+      "Subtopic": "Head, Neck & Neuroanatomy",
+      "Difficulty": "Medium",
+      "Tier": 3,
+      "Question": "A patient cannot abduct the right eye past the midline and reports horizontal double vision. Which cranial nerve is affected?",
+      "Choices": [
+        "Oculomotor nerve (CN III)",
+        "Abducens nerve (CN VI)",
+        "Trochlear nerve (CN IV)",
+        "Optic nerve (CN II)",
+        "Facial nerve (CN VII)"
+      ],
+      "Answer": "B",
+      "Solution": "CN VI supplies the lateral rectus, the abductor of the eye. CN III supplies most other extraocular muscles; CN IV supplies superior oblique. Mnemonic: LR6 SO4, the rest 3.",
+      "Reference": "Cranial nerves; extraocular muscles."
+    },
+    {
+      "ID": "MED-029",
+      "Status": "Draft",
+      "Pool": "practice",
+      "Topic": "Anatomy",
+      "Subtopic": "Embryology",
+      "Difficulty": "Hard",
+      "Tier": 5,
+      "Question": "Which of the following is derived from neural crest cells?",
+      "Choices": [
+        "Adrenal cortex",
+        "Thyroid follicular cells",
+        "Lens of the eye",
+        "Adrenal medulla",
+        "Microglia"
+      ],
+      "Answer": "D",
+      "Solution": "Neural crest gives rise to the adrenal medulla (chromaffin cells), melanocytes, Schwann cells, dorsal root and autonomic ganglia, and much of the facial skeleton. The adrenal cortex is mesoderm, thyroid follicles are endoderm, the lens is surface ectoderm, and microglia come from yolk-sac-derived macrophages (mesoderm).",
+      "Reference": "Germ layer derivatives."
+    },
+    {
+      "ID": "MED-030",
+      "Status": "Draft",
+      "Pool": "practice",
+      "Topic": "Anatomy",
+      "Subtopic": "Upper & Lower Limb",
+      "Difficulty": "Medium",
+      "Tier": 4,
+      "Question": "After a fall on an outstretched hand, a patient has tenderness in the anatomical snuffbox; the initial X-ray is normal. Which bone is most likely fractured, and is at risk of avascular necrosis?",
+      "Choices": [
+        "Lunate",
+        "Distal radius",
+        "Trapezium",
+        "Hamate",
+        "Scaphoid"
+      ],
+      "Answer": "E",
+      "Solution": "The scaphoid forms the floor of the anatomical snuffbox. Its blood supply enters distally and runs retrograde, so proximal-pole fractures risk avascular necrosis, and fractures are often missed on the first film.",
+      "Reference": "Wrist anatomy and injuries."
+    },
+    {
+      "ID": "MED-031",
+      "Status": "Draft",
+      "Pool": "practice",
+      "Topic": "Pharmacology",
+      "Subtopic": "Pharmacokinetics",
+      "Difficulty": "Easy",
+      "Tier": 2,
+      "Question": "A drug has a half-life of 4 hours and first-order elimination. What fraction of a single dose remains in the body 12 hours after it is fully absorbed?",
+      "Choices": [
+        "25%",
+        "33%",
+        "50%",
+        "6.25%",
+        "12.5%"
+      ],
+      "Answer": "E",
+      "Solution": "12 hours is 3 half-lives: 100% → 50% → 25% → 12.5%.",
+      "Reference": "First-order elimination kinetics."
+    },
+    {
+      "ID": "MED-032",
+      "Status": "Draft",
+      "Pool": "practice",
+      "Topic": "Pharmacology",
+      "Subtopic": "Pharmacokinetics",
+      "Difficulty": "Medium",
+      "Tier": 3,
+      "Question": "A drug is started as a constant IV infusion. Approximately how many half-lives does it take to reach about 94–97% of steady-state concentration?",
+      "Choices": [
+        "1",
+        "2",
+        "10",
+        "It depends only on the infusion rate",
+        "4 to 5"
+      ],
+      "Answer": "E",
+      "Solution": "Each half-life closes half the remaining gap: 50%, 75%, 87.5%, 93.75% (4 half-lives), 96.9% (5). Time to steady state depends on half-life, not on infusion rate; the rate sets the steady-state level.",
+      "Reference": "Steady-state pharmacokinetics."
+    },
+    {
+      "ID": "MED-033",
+      "Status": "Draft",
+      "Pool": "practice",
+      "Topic": "Pharmacology",
+      "Subtopic": "Pharmacodynamics",
+      "Difficulty": "Medium",
+      "Tier": 3,
+      "Question": "Naloxone reverses respiratory depression from heroin overdose. What is its mechanism?",
+      "Choices": [
+        "Competitive antagonist at μ-opioid receptors",
+        "Partial agonist at μ-opioid receptors",
+        "Inhibits opioid metabolism",
+        "Stimulates the medullary respiratory center directly",
+        "Full agonist at κ-opioid receptors"
+      ],
+      "Answer": "A",
+      "Solution": "Naloxone competes with opioids for μ (and other opioid) receptors without activating them, displacing the agonist. Its duration can be shorter than the opioid's, so patients need monitoring for re-sedation. Buprenorphine is the μ partial agonist.",
+      "Reference": "Opioid pharmacology."
+    },
+    {
+      "ID": "MED-034",
+      "Status": "Draft",
+      "Pool": "practice",
+      "Topic": "Pharmacology",
+      "Subtopic": "Toxicology & Antidotes",
+      "Difficulty": "Medium",
+      "Tier": 4,
+      "Question": "A teenager presents 6 hours after ingesting a large overdose of acetaminophen. Which antidote is indicated?",
+      "Choices": [
+        "N-acetylcysteine",
+        "Naloxone",
+        "Flumazenil",
+        "Fomepizole",
+        "Atropine"
+      ],
+      "Answer": "A",
+      "Solution": "Acetaminophen overdose saturates glucuronidation/sulfation, so more is converted by CYP2E1 to NAPQI, which is detoxified by glutathione. N-acetylcysteine replenishes glutathione. Flumazenil reverses benzodiazepines; fomepizole treats methanol/ethylene glycol; atropine treats organophosphates.",
+      "Reference": "Antidotes; acetaminophen toxicity."
+    },
+    {
+      "ID": "MED-035",
+      "Status": "Draft",
+      "Pool": "practice",
+      "Topic": "Pharmacology",
+      "Subtopic": "Pharmacokinetics",
+      "Difficulty": "Hard",
+      "Tier": 5,
+      "Question": "A 100 mg IV dose of a drug gives an AUC of 20 mg·h/L. A 200 mg oral dose of the same drug gives an AUC of 10 mg·h/L. What is the oral bioavailability?",
+      "Choices": [
+        "5%",
+        "25%",
+        "50%",
+        "75%",
+        "100%"
+      ],
+      "Answer": "B",
+      "Solution": "F = (AUC_oral / Dose_oral) ÷ (AUC_IV / Dose_IV) = (10/200) ÷ (20/100) = 0.05 ÷ 0.20 = 0.25. The 50% distractor comes from comparing AUCs without correcting for the doubled oral dose.",
+      "Reference": "Bioavailability."
+    },
+    {
+      "ID": "MED-036",
+      "Status": "Draft",
+      "Pool": "practice",
+      "Topic": "Pharmacology",
+      "Subtopic": "Autonomic Drugs",
+      "Difficulty": "Medium",
+      "Tier": 3,
+      "Question": "A patient receives a 1 mg IV dose of atropine. Which effect is expected?",
+      "Choices": [
+        "Pupillary constriction",
+        "Increased salivation",
+        "Bronchoconstriction",
+        "Increased heart rate",
+        "Increased gastrointestinal motility"
+      ],
+      "Answer": "D",
+      "Solution": "Atropine blocks muscarinic receptors, removing vagal tone on the SA node (tachycardia), dilating the pupil, drying secretions, relaxing bronchial smooth muscle, and slowing the gut. The distractors are all muscarinic-agonist (parasympathetic) effects.",
+      "Reference": "Antimuscarinic drugs."
+    },
+    {
+      "ID": "MED-037",
+      "Status": "Draft",
+      "Pool": "practice",
+      "Topic": "Microbiology",
+      "Subtopic": "Bacteriology",
+      "Difficulty": "Easy",
+      "Tier": 1,
+      "Question": "Gram-positive bacteria stain purple in a Gram stain because they:",
+      "Choices": [
+        "Have an outer membrane containing lipopolysaccharide",
+        "Lack a cell wall",
+        "Have a thick peptidoglycan layer that retains the crystal violet–iodine complex",
+        "Have mycolic acids in their cell wall",
+        "Take up safranin more strongly than crystal violet"
+      ],
+      "Answer": "C",
+      "Solution": "Gram-positive walls have thick, highly cross-linked peptidoglycan that traps the crystal violet–iodine complex during alcohol decolorization. Gram-negatives have a thin layer plus an LPS-containing outer membrane, lose the dye, and take the pink safranin counterstain. Mycolic acids mark acid-fast organisms.",
+      "Reference": "Gram stain principles."
+    },
+    {
+      "ID": "MED-038",
+      "Status": "Draft",
+      "Pool": "practice",
+      "Topic": "Microbiology",
+      "Subtopic": "Virology",
+      "Difficulty": "Easy",
+      "Tier": 2,
+      "Question": "Which HIV enzyme synthesizes DNA using the viral RNA genome as a template?",
+      "Choices": [
+        "Reverse transcriptase",
+        "Integrase",
+        "Protease",
+        "RNA-dependent RNA polymerase",
+        "DNA polymerase III"
+      ],
+      "Answer": "A",
+      "Solution": "HIV is a retrovirus: reverse transcriptase makes a DNA copy of its RNA genome, which integrase then inserts into the host chromosome. Protease cleaves viral polyproteins during maturation. DNA polymerase III is bacterial.",
+      "Reference": "Retrovirus replication."
+    },
+    {
+      "ID": "MED-039",
+      "Status": "Draft",
+      "Pool": "practice",
+      "Topic": "Microbiology",
+      "Subtopic": "Bacteriology",
+      "Difficulty": "Medium",
+      "Tier": 3,
+      "Question": "The endotoxin responsible for septic shock in gram-negative infections is:",
+      "Choices": [
+        "Lipid A of lipopolysaccharide",
+        "Teichoic acid",
+        "Peptidoglycan",
+        "The O-antigen polysaccharide",
+        "A secreted A-B exotoxin"
+      ],
+      "Answer": "A",
+      "Solution": "Endotoxin is LPS in the gram-negative outer membrane; its toxic component is lipid A, which activates TLR4 on macrophages and triggers cytokine release (TNF-α, IL-1). The O-antigen is the variable, antigenic part. Teichoic acids belong to gram-positives.",
+      "Reference": "Bacterial structure and toxins."
+    },
+    {
+      "ID": "MED-040",
+      "Status": "Draft",
+      "Pool": "practice",
+      "Topic": "Microbiology",
+      "Subtopic": "Microbial Genetics",
+      "Difficulty": "Medium",
+      "Tier": 3,
+      "Question": "A bacteriophage packages a fragment of host DNA by mistake and delivers it to a new bacterium. This mode of gene transfer is called:",
+      "Choices": [
+        "Transformation",
+        "Conjugation",
+        "Transposition",
+        "Binary fission",
+        "Transduction"
+      ],
+      "Answer": "E",
+      "Solution": "Transduction is gene transfer by a phage. Transformation is uptake of naked DNA from the environment; conjugation transfers DNA through a pilus between cells in contact; transposition moves a transposon within a genome; binary fission is cell division.",
+      "Reference": "Bacterial gene transfer."
+    },
+    {
+      "ID": "MED-041",
+      "Status": "Draft",
+      "Pool": "practice",
+      "Topic": "Microbiology",
+      "Subtopic": "Sterilization & Infection Control",
+      "Difficulty": "Medium",
+      "Tier": 4,
+      "Question": "Which method reliably destroys bacterial endospores?",
+      "Choices": [
+        "70% ethanol",
+        "Autoclaving (moist heat under pressure, e.g. 121 °C)",
+        "Boiling for one minute",
+        "Pasteurization",
+        "Refrigeration at 4 °C"
+      ],
+      "Answer": "B",
+      "Solution": "Endospores survive boiling, alcohol, pasteurization and cold. Autoclaving with steam at about 121 °C (15 psi, typically 15+ minutes) is the standard sterilization method that kills them.",
+      "Reference": "Sterilization and disinfection."
+    },
+    {
+      "ID": "MED-042",
+      "Status": "Draft",
+      "Pool": "practice",
+      "Topic": "Microbiology",
+      "Subtopic": "Mycology & Parasitology",
+      "Difficulty": "Hard",
+      "Tier": 5,
+      "Question": "Fluconazole treats fungal infections with little effect on human cells. What is its mechanism?",
+      "Choices": [
+        "Inhibits lanosterol 14α-demethylase, blocking ergosterol synthesis",
+        "Binds ergosterol and forms pores in the fungal membrane",
+        "Inhibits β-(1,3)-glucan synthase in the fungal cell wall",
+        "Is converted to 5-fluorouracil and disrupts nucleic acid synthesis",
+        "Binds fungal microtubules and blocks mitosis"
+      ],
+      "Answer": "A",
+      "Solution": "Azoles inhibit the fungal cytochrome P450 enzyme lanosterol 14α-demethylase, so ergosterol (the fungal counterpart of cholesterol) isn't made. Polyenes (amphotericin B, nystatin) bind ergosterol to form pores; echinocandins block glucan synthase; flucytosine becomes 5-FU; griseofulvin disrupts microtubules.",
+      "Reference": "Antifungal pharmacology."
+    },
+    {
+      "ID": "MED-043",
+      "Status": "Draft",
+      "Pool": "practice",
+      "Topic": "Genetics",
+      "Subtopic": "Mendelian Inheritance",
+      "Difficulty": "Easy",
+      "Tier": 1,
+      "Question": "Two heterozygous parents (Aa × Aa) have a child. What is the probability that the child is homozygous recessive (aa)?",
+      "Choices": [
+        "1/2",
+        "3/4",
+        "1/8",
+        "1/16",
+        "1/4"
+      ],
+      "Answer": "E",
+      "Solution": "Each parent passes on a with probability 1/2, so P(aa) = 1/2 × 1/2 = 1/4. The Punnett square gives AA : Aa : aa = 1 : 2 : 1.",
+      "Reference": "Mendelian segregation."
+    },
+    {
+      "ID": "MED-044",
+      "Status": "Draft",
+      "Pool": "practice",
+      "Topic": "Genetics",
+      "Subtopic": "Mutations & DNA Repair",
+      "Difficulty": "Easy",
+      "Tier": 2,
+      "Question": "A single-base substitution changes the codon UAC (tyrosine) to UAA. What type of mutation is this?",
+      "Choices": [
+        "Nonsense mutation",
+        "Missense mutation",
+        "Silent mutation",
+        "Frameshift mutation",
+        "Splice-site mutation"
+      ],
+      "Answer": "A",
+      "Solution": "UAA is a stop codon, so translation ends early: a nonsense mutation. Missense changes one amino acid to another; silent changes the codon but not the amino acid; frameshifts come from insertions/deletions not divisible by 3.",
+      "Reference": "Point mutations; genetic code."
+    },
+    {
+      "ID": "MED-045",
+      "Status": "Draft",
+      "Pool": "practice",
+      "Topic": "Genetics",
+      "Subtopic": "Pedigrees & Risk",
+      "Difficulty": "Medium",
+      "Tier": 3,
+      "Question": "A woman is a carrier of an X-linked recessive disorder; her husband is unaffected. What is the probability that any given son of theirs is affected?",
+      "Choices": [
+        "1/4",
+        "0",
+        "1",
+        "2/3",
+        "1/2"
+      ],
+      "Answer": "E",
+      "Solution": "A son gets his X from his mother and Y from his father. The mother passes her mutant X half the time, so each son has a 1/2 chance of being affected. (Across all children, not knowing sex, the risk is 1/4.)",
+      "Reference": "X-linked inheritance."
+    },
+    {
+      "ID": "MED-046",
+      "Status": "Draft",
+      "Pool": "practice",
+      "Topic": "Genetics",
+      "Subtopic": "Population Genetics",
+      "Difficulty": "Medium",
+      "Tier": 4,
+      "Question": "An autosomal recessive disease affects 1 in 10,000 people in a population in Hardy–Weinberg equilibrium. Approximately what fraction of the population are carriers?",
+      "Choices": [
+        "1 in 100",
+        "1 in 50",
+        "1 in 200",
+        "1 in 5,000",
+        "1 in 25"
+      ],
+      "Answer": "B",
+      "Solution": "q² = 1/10,000, so q = 1/100 and p ≈ 1. Carrier frequency = 2pq ≈ 2 × 1/100 = 1/50. 1 in 100 is q itself, the allele frequency.",
+      "Reference": "Hardy–Weinberg equilibrium."
+    },
+    {
+      "ID": "MED-047",
+      "Status": "Draft",
+      "Pool": "practice",
+      "Topic": "Genetics",
+      "Subtopic": "Chromosomal Disorders",
+      "Difficulty": "Medium",
+      "Tier": 4,
+      "Question": "What is the most common cause of Down syndrome (trisomy 21)?",
+      "Choices": [
+        "Robertsonian translocation inherited from a parent",
+        "Mitotic nondisjunction after fertilization (mosaicism)",
+        "Uniparental disomy of chromosome 21",
+        "A point mutation on chromosome 21",
+        "Meiotic nondisjunction, usually in the mother"
+      ],
+      "Answer": "E",
+      "Solution": "About 95% of cases are full trisomy from meiotic nondisjunction, most often maternal meiosis I and more likely with advanced maternal age. Robertsonian translocations cause about 2–4%, and mosaicism about 1–2%.",
+      "Reference": "Aneuploidy and chromosomal disorders."
+    },
+    {
+      "ID": "MED-048",
+      "Status": "Draft",
+      "Pool": "practice",
+      "Topic": "Genetics",
+      "Subtopic": "Mendelian Inheritance",
+      "Difficulty": "Hard",
+      "Tier": 5,
+      "Question": "Two genes assort independently. In a cross AaBb × AaBb, what fraction of offspring will show the dominant phenotype for A and the recessive phenotype for B?",
+      "Choices": [
+        "1/16",
+        "9/16",
+        "3/16",
+        "1/4",
+        "3/8"
+      ],
+      "Answer": "C",
+      "Solution": "P(A_) = 3/4 and P(bb) = 1/4. With independent assortment, multiply: 3/4 × 1/4 = 3/16. This is one of the two 3/16 classes in the 9:3:3:1 ratio.",
+      "Reference": "Dihybrid cross; product rule."
+    },
+    {
+      "ID": "MED-049",
+      "Status": "Draft",
+      "Pool": "practice",
+      "Topic": "Genetics",
+      "Subtopic": "Pedigrees & Risk",
+      "Difficulty": "Hard",
+      "Tier": 5,
+      "Question": "Two unaffected parents have a child with cystic fibrosis (autosomal recessive). Their other child is unaffected. What is the probability that this unaffected child is a carrier?",
+      "Choices": [
+        "1/2",
+        "1/4",
+        "3/4",
+        "1",
+        "2/3"
+      ],
+      "Answer": "E",
+      "Solution": "Both parents must be carriers (Aa × Aa → 1 AA : 2 Aa : 1 aa). Knowing the child is unaffected removes the aa outcome, leaving AA : Aa = 1 : 2, so P(carrier) = 2/3. 1/2 is the answer before conditioning on the phenotype.",
+      "Reference": "Conditional probability in pedigrees."
+    },
+    {
+      "ID": "MED-050",
+      "Status": "Draft",
+      "Pool": "practice",
+      "Topic": "Biostatistics & Epidemiology",
+      "Subtopic": "Test Characteristics",
+      "Difficulty": "Easy",
+      "Tier": 2,
+      "Question": "A new test is given to 100 people known to have a disease; it is positive in 90 of them. What is the test's sensitivity?",
+      "Choices": [
+        "10%",
+        "90%",
+        "Cannot be calculated without the number of false positives",
+        "100%",
+        "45%"
+      ],
+      "Answer": "B",
+      "Solution": "Sensitivity = TP / (TP + FN) = 90 / (90 + 10) = 90%. It uses only people with the disease, so false positives (from people without disease) aren't needed.",
+      "Reference": "Diagnostic test characteristics."
+    },
+    {
+      "ID": "MED-051",
+      "Status": "Draft",
+      "Pool": "practice",
+      "Topic": "Biostatistics & Epidemiology",
+      "Subtopic": "Test Characteristics",
+      "Difficulty": "Medium",
+      "Tier": 4,
+      "Question": "A screening test gives: 80 true positives, 40 false positives, 20 false negatives, 360 true negatives. What is the positive predictive value?",
+      "Choices": [
+        "80%",
+        "90%",
+        "67%",
+        "95%",
+        "33%"
+      ],
+      "Answer": "C",
+      "Solution": "PPV = TP / (TP + FP) = 80 / 120 ≈ 67%. Sensitivity = 80/100 = 80%, specificity = 360/400 = 90%, NPV = 360/380 ≈ 95%.",
+      "Reference": "2×2 table; predictive values."
+    },
+    {
+      "ID": "MED-052",
+      "Status": "Draft",
+      "Pool": "practice",
+      "Topic": "Biostatistics & Epidemiology",
+      "Subtopic": "Study Design",
+      "Difficulty": "Easy",
+      "Tier": 2,
+      "Question": "Researchers identify 200 patients with pancreatic cancer and 400 people without it, then ask both groups about past smoking. What type of study is this?",
+      "Choices": [
+        "Prospective cohort study",
+        "Randomized controlled trial",
+        "Cross-sectional study",
+        "Retrospective cohort study",
+        "Case-control study"
+      ],
+      "Answer": "E",
+      "Solution": "Participants are selected by outcome (disease vs no disease) and compared on past exposure: a case-control design, analyzed with an odds ratio. Cohort studies select by exposure and follow for outcomes.",
+      "Reference": "Epidemiologic study designs."
+    },
+    {
+      "ID": "MED-053",
+      "Status": "Draft",
+      "Pool": "practice",
+      "Topic": "Biostatistics & Epidemiology",
+      "Subtopic": "Measures of Risk",
+      "Difficulty": "Hard",
+      "Tier": 5,
+      "Question": "In a cohort, 20 of 100 exposed people and 5 of 100 unexposed people develop a disease. What is the number needed to harm (rounded up)?",
+      "Choices": [
+        "7",
+        "4",
+        "15",
+        "20",
+        "5"
+      ],
+      "Answer": "A",
+      "Solution": "Attributable (absolute) risk increase = 0.20 − 0.05 = 0.15. NNH = 1/0.15 ≈ 6.67 → 7. The relative risk is 0.20/0.05 = 4, a common distractor.",
+      "Reference": "Absolute risk, relative risk, NNH."
+    },
+    {
+      "ID": "MED-054",
+      "Status": "Draft",
+      "Pool": "practice",
+      "Topic": "Biostatistics & Epidemiology",
+      "Subtopic": "Test Characteristics",
+      "Difficulty": "Medium",
+      "Tier": 4,
+      "Question": "A screening test with fixed sensitivity and specificity is moved from a general clinic to a specialty clinic where the disease is much more prevalent. What happens?",
+      "Choices": [
+        "PPV decreases; sensitivity increases",
+        "Sensitivity and specificity both increase",
+        "PPV increases; sensitivity and specificity are unchanged",
+        "NPV increases; PPV decreases",
+        "PPV and NPV are unchanged"
+      ],
+      "Answer": "C",
+      "Solution": "Sensitivity and specificity are properties of the test. Higher prevalence (pre-test probability) raises PPV and lowers NPV.",
+      "Reference": "Predictive values and prevalence."
+    },
+    {
+      "ID": "MED-055",
+      "Status": "Draft",
+      "Pool": "practice",
+      "Topic": "Biostatistics & Epidemiology",
+      "Subtopic": "Bias & Confounding",
+      "Difficulty": "Hard",
+      "Tier": 5,
+      "Question": "A new screening program detects a cancer an average of 2 years earlier than symptoms would, but patients die at the same age as before. Five-year survival from diagnosis rises. Which bias explains the apparent benefit?",
+      "Choices": [
+        "Length-time bias",
+        "Recall bias",
+        "Selection bias",
+        "Observer bias",
+        "Lead-time bias"
+      ],
+      "Answer": "E",
+      "Solution": "Earlier diagnosis starts the survival clock sooner without delaying death, so survival-from-diagnosis rises artificially. Length-time bias is different: screening preferentially finds slow-growing disease with a better prognosis.",
+      "Reference": "Biases in screening studies."
+    },
+    {
+      "ID": "MED-056",
+      "Status": "Draft",
+      "Pool": "practice",
+      "Topic": "Psychology & Sociology",
+      "Subtopic": "Learning & Memory",
+      "Difficulty": "Easy",
+      "Tier": 2,
+      "Question": "A student with frequent headaches finds that taking ibuprofen makes the headache go away, and starts taking ibuprofen more often. In operant conditioning terms, this is:",
+      "Choices": [
+        "Positive reinforcement",
+        "Positive punishment",
+        "Negative punishment",
+        "Negative reinforcement",
+        "Classical conditioning"
+      ],
+      "Answer": "D",
+      "Solution": "Removing an aversive stimulus (the headache) increases the behavior: negative reinforcement. Positive reinforcement adds something pleasant; punishment decreases behavior; classical conditioning pairs stimuli rather than consequences.",
+      "Reference": "Operant conditioning."
+    },
+    {
+      "ID": "MED-057",
+      "Status": "Draft",
+      "Pool": "practice",
+      "Topic": "Psychology & Sociology",
+      "Subtopic": "Sensation & Perception",
+      "Difficulty": "Medium",
+      "Tier": 3,
+      "Question": "The just-noticeable difference for a 100 g weight is 2 g. According to Weber's law, what is the just-noticeable difference for a 500 g weight?",
+      "Choices": [
+        "2 g",
+        "10 g",
+        "5 g",
+        "50 g",
+        "0.4 g"
+      ],
+      "Answer": "B",
+      "Solution": "Weber's law: JND/stimulus is constant (k = 2/100 = 0.02). For 500 g, JND = 0.02 × 500 = 10 g.",
+      "Reference": "Psychophysics; Weber's law."
+    },
+    {
+      "ID": "MED-058",
+      "Status": "Draft",
+      "Pool": "practice",
+      "Topic": "Psychology & Sociology",
+      "Subtopic": "Social Psychology",
+      "Difficulty": "Medium",
+      "Tier": 3,
+      "Question": "A driver cuts you off, and you conclude they are a reckless, selfish person, without considering they might be rushing to a hospital. This is an example of:",
+      "Choices": [
+        "Self-serving bias",
+        "Fundamental attribution error",
+        "Hindsight bias",
+        "Confirmation bias",
+        "Just-world hypothesis"
+      ],
+      "Answer": "B",
+      "Solution": "The fundamental attribution error is overestimating dispositional causes and underestimating situational ones when explaining others' behavior. Self-serving bias concerns explaining our own successes and failures; hindsight bias is believing after the fact that an outcome was predictable; confirmation bias is favoring evidence for what we already believe.",
+      "Reference": "Attribution theory."
+    },
+    {
+      "ID": "MED-059",
+      "Status": "Draft",
+      "Pool": "practice",
+      "Topic": "Psychology & Sociology",
+      "Subtopic": "Learning & Memory",
+      "Difficulty": "Hard",
+      "Tier": 5,
+      "Question": "After bilateral removal of the medial temporal lobes, a patient cannot remember people he met the day before, yet improves on a mirror-drawing task over several days without recalling having practiced it. Which memory system is preserved?",
+      "Choices": [
+        "Episodic memory",
+        "Semantic memory for new facts",
+        "Declarative (explicit) memory",
+        "Procedural (implicit) memory"
+      ],
+      "Answer": "D",
+      "Solution": "Medial temporal lobe (hippocampal) damage causes anterograde amnesia for declarative memory: new episodes and facts. Skill learning depends on the basal ganglia and cerebellum, so procedural memory is spared, as in patient H.M.",
+      "Reference": "Memory systems; amnesia (patient H.M.)."
+    },
+    {
+      "ID": "MED-060",
+      "Status": "Draft",
+      "Pool": "practice",
+      "Topic": "Psychology & Sociology",
+      "Subtopic": "Social Structure & Demographics",
+      "Difficulty": "Medium",
+      "Tier": 3,
+      "Question": "The daughter of a factory worker becomes a surgeon. Sociologists call this change in social position between generations:",
+      "Choices": [
+        "Intragenerational mobility",
+        "Horizontal mobility",
+        "Intergenerational mobility",
+        "Social reproduction",
+        "Downward mobility"
+      ],
+      "Answer": "C",
+      "Solution": "Intergenerational mobility compares a person's position with their parents'. Intragenerational mobility is change within one person's lifetime; horizontal mobility is a move between positions of similar status; social reproduction is the transmission of the same status across generations.",
+      "Reference": "Social stratification and mobility."
+    }
+  ]
+}
