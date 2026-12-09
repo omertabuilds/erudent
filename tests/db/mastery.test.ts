@@ -11,7 +11,7 @@ beforeEach(async () => {
   db = await createDb();
   await seedQuestions(db, 5, "ranked");
   await seedQuestions(db, 5, "practice");
-});
+}, 180_000);
 
 const mastery = (caller: string | null, user?: string) =>
   asUser<Row>(db, caller, user === undefined ? `select * from public.get_mastery()` : `select * from public.get_mastery($1)`, user === undefined ? [] : [user]);
@@ -30,7 +30,7 @@ async function question(pool: "ranked" | "practice", tier: number, n: number, to
 /** A match written directly (admin), with `uid` answering each slot as given. */
 async function match(
   uid: string,
-  opts: { mode?: "ranked" | "async" | "friend"; status?: "active" | "finished"; ghost?: boolean },
+  opts: { mode?: "ranked" | "async" | "friend"; status?: "active" | "finished" | "void"; ghost?: boolean },
   slots: { q: string; correct: boolean; answer?: string | null }[],
 ) {
   const m = await db.query<{ id: string }>(`insert into matches (mode, status) values ($1, $2) returning id`, [
@@ -142,5 +142,43 @@ describe("get_mastery", () => {
     expect(await mastery(b, a)).toEqual(want);
     expect(await mastery(null, a)).toEqual(want);
     expect(await mastery(null)).toEqual([]);
+  });
+
+  test("void matches are excluded", async () => {
+    const a = await makeUser(db, "alice");
+    const q = await question("ranked", 2, 0);
+    await match(a, { status: "void" }, [{ q, correct: true }]);
+    expect(await mastery(a)).toEqual([]);
+  });
+
+  test("re-tiering a question moves its history to the new tier", async () => {
+    const a = await makeUser(db, "alice");
+    const q = await question("ranked", 2, 0);
+    await match(a, {}, [{ q, correct: true }]);
+    expect(await mastery(a)).toEqual([{ topic: "Algebra", tier: 2, attempted: 1, correct: 1 }]);
+    await db.query(`update questions set tier = 5 where id = $1`, [q]);
+    expect(await mastery(a)).toEqual([{ topic: "Algebra", tier: 5, attempted: 1, correct: 1 }]);
+  });
+
+  test("only the answered slots of a finished duel count", async () => {
+    const a = await makeUser(db, "alice");
+    const q1 = await question("ranked", 1, 0);
+    const q2 = await question("ranked", 1, 1);
+    const q3 = await question("ranked", 1, 2);
+    const mid = await match(a, {}, [{ q: q1, correct: true }]);
+    await db.query(`insert into match_questions (match_id, slot, question_id, points) values ($1, 'B', $2, 2), ($1, 'C', $3, 3)`, [mid, q2, q3]);
+    expect(await mastery(a)).toEqual([{ topic: "Algebra", tier: 1, attempted: 1, correct: 1 }]);
+  });
+
+  test("a duel answer and a practice answer on the same question merge into one row", async () => {
+    const a = await makeUser(db, "alice");
+    await rpc(db, a, "next_practice_question", [1, null, null]);
+    const cur = await db.query<{ id: string }>(`select current_question_id as id from practice_state where user_id = $1`, [a]);
+    await db.query(`update questions set topic = 'Algebra' where id = $1`, [cur.rows[0].id]);
+    await rpc(db, a, "skip_practice_question");
+    await match(a, {}, [{ q: cur.rows[0].id, correct: true }]);
+    const rows = await mastery(a);
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({ topic: "Algebra", tier: 1, attempted: 2, correct: 1 });
   });
 });
