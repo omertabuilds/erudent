@@ -60,6 +60,7 @@ const REJECT_REASONS: Record<SprintRejectReason, string> = {
   tab_switches: "The tab was hidden three or more times.",
   superhuman_answer: "An answer of three or more digits came in under the minimum time.",
   superhuman_pace: "The median time per answer was under the minimum.",
+  robotic_rhythm: "The timing between answers or key presses was too even to be typed by hand.",
 };
 
 /** Codes come from the server: anything unknown gets the generic sentence, never the code itself. */

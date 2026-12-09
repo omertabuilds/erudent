@@ -36,7 +36,6 @@ const run = (settings: SprintSettings, keylog: unknown, clientMeta: unknown = ME
 });
 /** Every digit of the answer arrives at the same ms, so only the solve times matter. */
 const answersAt = (answer: string, times: number[]): Key[] => times.flatMap((t) => [...answer].map((k) => ({ t, k })));
-const every = (gap: number, n: number) => Array.from({ length: n }, (_, i) => (i + 1) * gap);
 const cumulative = (gaps: number[]) => {
   let t = 0;
   return gaps.map((g) => (t += g));
@@ -75,7 +74,8 @@ describe("replay", () => {
     const { verifySprintRun } = await load();
     const keylog: Key[] = [];
     let t = 0;
-    const press = (k: string) => keylog.push({ t: (t += 200), k });
+    // Uneven like a person: a fixed timer between keys is rejected as robotic_rhythm.
+    const press = (k: string) => keylog.push({ t: (t += 200 + (keylog.length % 3) * 40), k });
     for (const p of generateSprintProblems("seed-1", 20)) {
       const answer = String(p.answer);
       press(answer[0] === "9" ? "1" : "9");
@@ -108,7 +108,8 @@ describe("replay", () => {
 
   test("long runs never run out of problems", async () => {
     const { verifySprintRun } = await load();
-    const keylog = answersAt("8", every(250, 2399));
+    // 250, 300, 250, 200 ms in turn: median 250, under 600 s in all, and not a fixed timer.
+    const keylog = answersAt("8", cumulative(Array.from({ length: 2399 }, (_, i) => [250, 300, 250, 200][i % 4])));
     expect(verifySprintRun(run({ ...ONE, durationSec: 600 }, keylog))).toEqual(verified(2399));
   });
 

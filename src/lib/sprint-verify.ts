@@ -5,7 +5,9 @@
  *
  * How someone could still cheat
  *
- *   - A bot or solver that types at a human-plausible speed.
+ *   - A bot or solver that types at a human-plausible speed with human-like jitter. A bot on a fixed
+ *     timer (same delay per key or per answer) is caught by the rhythm rule; one that randomizes its
+ *     delays is not. Closing this fully needs server-paced problems.
  *   - Fabricating a keylog after seeing the problems: the client can generate them from the seed, and
  *     timestamps are client-reported. The follow-up's server-side start/end times limit this.
  *   - Forging clientMeta: tab switches, paste attempts and user agent are all self-reported.
@@ -30,6 +32,15 @@ export const TAB_SWITCH_LIMIT = 3;
 export const MAX_KEYLOG_EVENTS = 5000;
 /** Shorter answers can be hit by a lucky or anticipated key, so only these get the per-answer rule. */
 export const LONG_ANSWER_DIGITS = 3;
+/** Rhythm rule: at least this many correct answers before the solve-time spread is judged. */
+export const MIN_ANSWERS_FOR_RHYTHM = 20;
+/** Rhythm rule: at least this many gaps between keys inside one answer before their spread is judged. */
+export const MIN_KEY_GAPS_FOR_RHYTHM = 40;
+/**
+ * Rhythm rule: spread (standard deviation / mean) below this is a timer, not a person. Honest solve
+ * times swing with the problem (2 + 3 vs 96 / 8) and honest key gaps with the fingers, far above it.
+ */
+export const MIN_RHYTHM_SPREAD = 0.08;
 /** Real user agents fit in this; anything longer is junk we don't want to store. */
 export const MAX_USER_AGENT_CHARS = 256;
 
@@ -44,7 +55,8 @@ export type SprintRejectReason =
   | "paste_attempt"
   | "tab_switches"
   | "superhuman_answer"
-  | "superhuman_pace";
+  | "superhuman_pace"
+  | "robotic_rhythm";
 
 export type SprintVerifyResult =
   | { status: "verified"; score: number }
@@ -114,25 +126,33 @@ function checkTimestamps(events: readonly SprintKeyEvent[], durationMs: number):
 /** problem and tMs (since the run started) are the answer itself; digits and ms (the solve gap) are for the rules. */
 type Solve = { problem: SprintProblem; tMs: number; digits: number; ms: number };
 
-/** One entry per correct answer. Keys at or after the end of the run are ignored. */
-function replay(seed: string, settings: SprintSettings, events: readonly SprintKeyEvent[]): Solve[] {
+/** keyGaps: ms between two keys of the same answer (the gap to an answer's first key is its think time). */
+type Replay = { solves: Solve[]; keyGaps: number[] };
+
+/** One solve per correct answer. Keys at or after the end of the run are ignored. */
+function replay(seed: string, settings: SprintSettings, events: readonly SprintKeyEvent[]): Replay {
   const durationMs = settings.durationSec * 1000;
   // Each answer needs at least one key, so there can't be more answers than events.
   const problems = generateSprintProblems(seed, events.length, settings);
   const solves: Solve[] = [];
+  const keyGaps: number[] = [];
   let buffer = "";
   let solvedAt = 0;
+  let lastKeyAt: number | null = null; // null at the start of each answer
   for (const { t, k } of events) {
     if (t >= durationMs) break; // timestamps are already known to be in order
+    if (lastKeyAt !== null) keyGaps.push(t - lastKeyAt);
+    lastKeyAt = t;
     buffer = k === "Backspace" ? buffer.slice(0, -1) : buffer + k;
     const problem = problems[solves.length];
     const answer = String(problem.answer);
     if (buffer !== answer) continue;
     solves.push({ problem, tMs: t, digits: answer.length, ms: t - solvedAt });
     solvedAt = t;
+    lastKeyAt = null;
     buffer = "";
   }
-  return solves;
+  return { solves, keyGaps };
 }
 
 function median(values: readonly number[]): number {
@@ -141,10 +161,28 @@ function median(values: readonly number[]): number {
   return sorted.length % 2 === 1 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
 }
 
+/** Standard deviation over mean. All-zero values have no spread at all. */
+export function spread(values: readonly number[]): number {
+  const mean = values.reduce((sum, v) => sum + v, 0) / values.length;
+  if (mean === 0) return 0;
+  const variance = values.reduce((sum, v) => sum + (v - mean) ** 2, 0) / values.length;
+  return Math.sqrt(variance) / mean;
+}
+
+/**
+ * A fixed timer per answer or per key. Runs under MIN_ANSWERS_FOR_PACE correct answers are never
+ * judged (nothing to gain), and each signal needs its own minimum sample.
+ */
+function isRobotic(solves: readonly Solve[], keyGaps: readonly number[]): boolean {
+  if (solves.length < MIN_ANSWERS_FOR_PACE) return false;
+  if (solves.length >= MIN_ANSWERS_FOR_RHYTHM && spread(solves.map((s) => s.ms)) < MIN_RHYTHM_SPREAD) return true;
+  return keyGaps.length >= MIN_KEY_GAPS_FOR_RHYTHM && spread(keyGaps) < MIN_RHYTHM_SPREAD;
+}
+
 type VerifyInput = { seed: string; settings: SprintSettings; keylog: unknown; clientMeta: unknown };
 
 /** The rules that need a replayed run. They keep its score. */
-function judge(solves: readonly Solve[], meta: SprintClientMeta): SprintVerifyResult {
+function judge({ solves, keyGaps }: Replay, meta: SprintClientMeta): SprintVerifyResult {
   const score = solves.length;
   if (meta.pasteAttempts > 0) return rejected("paste_attempt", score);
   if (meta.tabSwitches >= TAB_SWITCH_LIMIT) return rejected("tab_switches", score);
@@ -154,6 +192,7 @@ function judge(solves: readonly Solve[], meta: SprintClientMeta): SprintVerifyRe
   if (score >= MIN_ANSWERS_FOR_PACE && median(solves.map((s) => s.ms)) < MIN_MEDIAN_SOLVE_MS) {
     return rejected("superhuman_pace", score);
   }
+  if (isRobotic(solves, keyGaps)) return rejected("robotic_rhythm", score);
   return { status: "verified", score };
 }
 
@@ -177,8 +216,8 @@ export function verifySprintRunWithAnswers(input: VerifyInput): {
   const badTimestamp = checkTimestamps(events, settings.durationSec * 1000);
   if (badTimestamp) return { result: rejected(badTimestamp, 0), answers: [] };
 
-  const solves = replay(input.seed, settings, events);
-  return { result: judge(solves, meta), answers: solves.map(({ problem, tMs }) => ({ problem, tMs })) };
+  const replayed = replay(input.seed, settings, events);
+  return { result: judge(replayed, meta), answers: replayed.solves.map(({ problem, tMs }) => ({ problem, tMs })) };
 }
 
 /** Just the result of verifySprintRunWithAnswers; throws the same errors. */

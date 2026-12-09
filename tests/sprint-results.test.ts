@@ -21,17 +21,20 @@ const settings: SprintSettings = {
 };
 const MS = 30_000;
 
-/** Types every answer, one key each `step` ms, starting each with a digit that is taken back. */
-function typed(problems: SprintProblem[], step: number): KeyPress[] {
+/**
+ * Types every answer, one key about each `step` ms, starting each with a digit that is taken back.
+ * `jitter` ms of uneven timing (repeating 0, 1, 2 × jitter) keeps it from reading as a fixed timer.
+ */
+function typed(problems: SprintProblem[], step: number, jitter = 0): KeyPress[] {
   const keys = problems.flatMap((p) => ["0", "Backspace", ...String(p.answer)]);
-  return keys.map((k, i) => ({ t: (i + 1) * step, k }));
+  return keys.map((k, i) => ({ t: (i + 1) * step + (i % 3) * jitter, k }));
 }
 
 describe("solveTimes", () => {
   const problems = generateSprintProblems("seed", 200, settings);
 
   test("agrees with the server's replay, backspaces and late keys included", () => {
-    const keylog = typed(problems, 200);
+    const keylog = typed(problems, 200, 40);
     expect(keylog[keylog.length - 1].t).toBeGreaterThan(MS);
     const inGrace = keylog.filter((e) => e.t <= MS + 5000);
     const verified = verifySprintRun({
@@ -46,8 +49,10 @@ describe("solveTimes", () => {
     expect(solves).toHaveLength(verified.score);
     expect(solves.map((s) => s.problem.index)).toEqual(solves.map((_, i) => i));
     // Every key counts towards the problem it was typed on.
-    expect(solves[0].ms).toBe((2 + String(problems[0].answer).length) * 200);
-    expect(solves[1].ms).toBe((2 + String(problems[1].answer).length) * 200);
+    const end0 = 2 + String(problems[0].answer).length - 1;
+    const end1 = end0 + 2 + String(problems[1].answer).length;
+    expect(solves[0].ms).toBe(keylog[end0].t);
+    expect(solves[1].ms).toBe(keylog[end1].t - keylog[end0].t);
   });
 
   test("an answer finished at the deadline doesn't count", () => {
@@ -106,6 +111,7 @@ test("codes that name prototype members get the generic reason", () => {
     expect(rejectReason(code)).toBe(generic);
   }
   expect(rejectReason("tab_switches")).not.toBe(generic);
+  expect(rejectReason("robotic_rhythm")).not.toBe(generic);
 });
 
 test("run again waits, and takes only a fresh Enter", () => {
