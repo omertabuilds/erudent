@@ -9,6 +9,7 @@ import {
   localUsernameProblem,
   type UsernameProblem,
 } from "@/lib/username";
+import { safeNext as safeNextPath } from "@/lib/safe-next";
 import { authField, authLabel, authNote } from "@/components/ui";
 
 /** A form-level error under the submit button. */
@@ -129,6 +130,5 @@ export default function UsernameField({
 
 /** `?next=` if it's a path on this site, else /play. */
 export function safeNext() {
-  const next = new URLSearchParams(window.location.search).get("next") ?? "/play";
-  return next.startsWith("/") && !next.startsWith("//") ? next : "/play";
+  return safeNextPath(new URLSearchParams(window.location.search).get("next"));
 }
