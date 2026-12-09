@@ -63,6 +63,59 @@ function isGif(bytes: Uint8Array) {
   return bytes.length > 6 && String.fromCharCode(...bytes.subarray(0, 6)).startsWith("GIF8");
 }
 
+function asciiAt(bytes: Uint8Array, at: number, s: string) {
+  if (at + s.length > bytes.length) return false;
+  for (let i = 0; i < s.length; i++) if (bytes[at + i] !== s.charCodeAt(i)) return false;
+  return true;
+}
+
+const PNG_SIG = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
+
+/** The type a file's magic bytes say it is, or null if it's none we accept. */
+export function sniffType(bytes: Uint8Array): MediaType | null {
+  if (bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) return "image/jpeg";
+  if (bytes.length >= 8 && PNG_SIG.every((b, i) => bytes[i] === b)) return "image/png";
+  if (asciiAt(bytes, 0, "GIF87a") || asciiAt(bytes, 0, "GIF89a")) return "image/gif";
+  if (asciiAt(bytes, 0, "RIFF") && asciiAt(bytes, 8, "WEBP")) return "image/webp";
+  return null;
+}
+
+/** True if a PNG has an acTL chunk (APNG) before its image data. Truncated chunks end the walk. */
+function isAnimatedPng(bytes: Uint8Array) {
+  let at = 8;
+  while (at + 8 <= bytes.length) {
+    const len = ((bytes[at] << 24) | (bytes[at + 1] << 16) | (bytes[at + 2] << 8) | bytes[at + 3]) >>> 0;
+    if (asciiAt(bytes, at + 4, "acTL")) return true;
+    if (asciiAt(bytes, at + 4, "IDAT") || asciiAt(bytes, at + 4, "IEND")) return false;
+    at += 12 + len; // length + type + data + CRC: always moves forward
+  }
+  return false;
+}
+
+/** True if a WebP sets the VP8X animation flag or has ANIM/ANMF chunks. Truncated chunks end the walk. */
+function isAnimatedWebp(bytes: Uint8Array) {
+  let at = 12;
+  while (at + 8 <= bytes.length) {
+    const size = (bytes[at + 4] | (bytes[at + 5] << 8) | (bytes[at + 6] << 16) | (bytes[at + 7] << 24)) >>> 0;
+    if (asciiAt(bytes, at, "ANIM") || asciiAt(bytes, at, "ANMF")) return true;
+    if (asciiAt(bytes, at, "VP8X") && at + 8 < bytes.length && size > 0 && (bytes[at + 8] & 0x02) !== 0) return true;
+    at += 8 + size + (size % 2); // fourcc + size + data, padded to even: always moves forward
+  }
+  return false;
+}
+
+/**
+ * Throws MediaShapeError("signature_mismatch") if the bytes aren't the declared type, and
+ * MediaShapeError("animated") for APNG or animated WebP (GIFs are sampled by gifFrames instead).
+ * Unknown types and empty files are left to framesFor.
+ */
+export function assertStaticMedia(bytes: Uint8Array, mime: string): void {
+  if (!(MEDIA_TYPES as readonly string[]).includes(mime) || bytes.length === 0) return;
+  if (sniffType(bytes) !== mime) throw new MediaShapeError("signature_mismatch");
+  if (mime === "image/png" && isAnimatedPng(bytes)) throw new MediaShapeError("animated");
+  if (mime === "image/webp" && isAnimatedWebp(bytes)) throw new MediaShapeError("animated");
+}
+
 /** Sampled frames of a GIF as PNG, plus how many frames it has. */
 export function gifFrames(bytes: Uint8Array, max = MAX_SAMPLES): { frames: FrameImage[]; count: number } {
   if (!isGif(bytes)) throw new MediaShapeError("not_a_gif");
