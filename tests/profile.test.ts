@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import type { RecentMatch } from "@/lib/erudent";
-import { eloSeries, headToHead, nextRank, tierForElo, tierFromRankName, tierOf, timeAgo, timeAgoLong, winRate } from "@/lib/profile";
+import { eloSeries, headToHead, nextRank, tierForElo, tierFromRankName, tierOf, timeAgo, timeAgoLong, winRate, safeDecode } from "@/lib/profile";
 
 const match = (over: Partial<RecentMatch>): RecentMatch => ({
   match_id: "m",
@@ -110,5 +110,18 @@ describe("headToHead", () => {
 
   test("null when they haven't met", () => {
     expect(headToHead(matches, "nobody")).toBeNull();
+  });
+});
+
+describe("safeDecode", () => {
+  test("decodes valid input", () => {
+    expect(safeDecode("alice")).toBe("alice");
+    expect(safeDecode("%C3%A9")).toBe("é");
+  });
+
+  test("returns null on malformed escapes", () => {
+    expect(safeDecode("%")).toBeNull();
+    expect(safeDecode("%E0%A4%A")).toBeNull();
+    expect(safeDecode("abc%ZZ")).toBeNull();
   });
 });
