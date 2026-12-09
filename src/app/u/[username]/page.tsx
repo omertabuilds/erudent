@@ -4,6 +4,7 @@ import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { api, type PublicPlayer, type RecentMatch } from "@/lib/erudent";
 import ProfileView from "@/components/ProfileView";
+import { decodeName } from "@/lib/profile";
 
 export const dynamic = "force-dynamic";
 
@@ -16,13 +17,13 @@ const loadProfile = cache(async (name: string) => {
 type Props = { params: Promise<{ username: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const profile = await loadProfile(decodeURIComponent((await params).username));
+  const profile = await loadProfile(decodeName((await params).username));
   return { title: profile ? `@${profile.username} — Erudent` : "Player not found — Erudent" };
 }
 
 /** Public profile: who they are, where they stand, their recent duels. Works signed out. */
 export default async function ProfilePage({ params }: Props) {
-  const name = decodeURIComponent((await params).username);
+  const name = decodeName((await params).username);
   const profile = await loadProfile(name);
   if (!profile) notFound();
   if (profile.username !== name) redirect(`/u/${encodeURIComponent(profile.username)}`); // one URL per player

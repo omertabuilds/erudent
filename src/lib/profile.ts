@@ -95,3 +95,15 @@ export function headToHead(matches: RecentMatch[], viewer: string): HeadToHead |
     lastMatchId: met[0].match_id,
   };
 }
+
+/**
+ * The username from a /u/[username] URL. A malformed escape like "%E0%A4" makes decodeURIComponent
+ * throw, which showed the error page; it's no such player instead ("" never matches a username).
+ */
+export function decodeName(raw: string): string {
+  try {
+    return decodeURIComponent(raw);
+  } catch {
+    return "";
+  }
+}
