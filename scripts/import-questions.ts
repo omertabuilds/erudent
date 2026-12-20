@@ -8,12 +8,16 @@
  *   npm run import-questions             # do it
  *   npm run import-questions -- --dry    # just show what would happen
  *   npm run import-questions -- --bank practice   # only one bank (ranked | practice)
+ *   npm run import-questions -- --file <path> [--dry]   # inactive drafts from a JSON file (see docs/medicine-section.md)
  *
  * Needs these in .env.local (server-only, never NEXT_PUBLIC_, never in Discord):
  *   NOTION_TOKEN, SUPABASE_SERVICE_ROLE_KEY, NEXT_PUBLIC_SUPABASE_URL
  */
 import { createClient } from "@supabase/supabase-js";
+import { readFileSync } from "node:fs";
+import { basename } from "node:path";
 import { normalizeAnswer } from "../src/lib/answers";
+import { isValidSubtopicId } from "../src/lib/medicine";
 
 const BANKS = [
   { pool: "ranked", name: "Question Bank", dataSourceId: "5b2cca4f-30a4-405c-8ba2-8978bf9f8450" },
@@ -33,12 +37,24 @@ function env(name: string) {
   return v;
 }
 
-const notionToken = env("NOTION_TOKEN");
-const supabase = createClient(env("NEXT_PUBLIC_SUPABASE_URL"), env("SUPABASE_SERVICE_ROLE_KEY"), {
-  auth: { persistSession: false },
-});
+function parseFileArg(): string | undefined {
+  const i = process.argv.indexOf("--file");
+  return i === -1 ? undefined : (process.argv[i + 1] ?? ""); // bare --file fails as a missing file
+}
+
+// Created on first use, so --file --dry never needs any env.
+const makeClient = () =>
+  createClient(env("NEXT_PUBLIC_SUPABASE_URL"), env("SUPABASE_SERVICE_ROLE_KEY"), {
+    auth: { persistSession: false },
+  });
+let client: ReturnType<typeof makeClient> | undefined;
+function getSupabase() {
+  client ??= makeClient();
+  return client;
+}
 
 async function notion(path: string, method: "GET" | "POST" | "PATCH", body?: unknown) {
+  const notionToken = env("NOTION_TOKEN");
   // Retries dropped connections and rate limits, so a long import doesn't die halfway.
   for (let attempt = 1; ; attempt++) {
     try {
@@ -87,6 +103,7 @@ const setStatus = (pageId: string, name: string) =>
   notion(`/pages/${pageId}`, "PATCH", { properties: { Status: { status: { name } } } });
 
 async function importBank(bank: Bank) {
+  const supabase = getSupabase();
   const pages = await pagesWithStatus(bank, "Approved");
   console.log(`\n${bank.name}: ${pages.length} approved question(s).${dry ? " (dry run)" : ""}`);
   let imported = 0;
@@ -162,7 +179,100 @@ async function importBank(bank: Bank) {
   if (perTier.some((n) => n < 3)) console.log(`Heads up: every tier needs at least 3 ${bank.pool} questions.`);
 }
 
+function fail(message: string): never {
+  console.error(message);
+  process.exit(1);
+}
+
+function draftProblems(d: Record<string, unknown>, seen: Set<string>): string[] {
+  const problems: string[] = [];
+  if (d.discipline !== "medicine") problems.push(`discipline must be "medicine"`);
+  if (d.active !== false) problems.push("active must be false");
+  if (typeof d.id !== "string" || !d.id.trim()) problems.push("id must be a non-empty string");
+  else if (seen.has(d.id)) problems.push("duplicate id");
+  const tier = d.tier;
+  if (!(typeof tier === "number" && Number.isInteger(tier) && tier >= 1 && tier <= 6)) problems.push("tier must be 1-6");
+  if (typeof d.prompt !== "string" || !d.prompt.trim()) problems.push("prompt must be a non-empty string");
+  if (typeof d.solution !== "string") problems.push("solution must be a string");
+  const choices = d.choices;
+  const okChoices =
+    Array.isArray(choices) &&
+    choices.length >= 4 &&
+    choices.length <= 5 &&
+    choices.every((c) => typeof c === "string" && c.trim().length > 0) &&
+    new Set(choices).size === choices.length;
+  if (!okChoices) problems.push("choices must be 4-5 unique non-empty strings");
+  const answer = d.answer;
+  const maxAnswer = okChoices ? choices.length - 1 : 4;
+  if (!(typeof answer === "number" && Number.isInteger(answer) && answer >= 0 && answer <= maxAnswer))
+    problems.push("answer must be a 0-based index into choices");
+  if (!isValidSubtopicId(d.section, d.topic, d.subtopic))
+    problems.push(`unknown section/topic/subtopic ${String(d.section)}/${String(d.topic)}/${String(d.subtopic)}`);
+  return problems;
+}
+
+async function importFile(path: string) {
+  let data: unknown;
+  try {
+    data = JSON.parse(readFileSync(path, "utf8"));
+  } catch (e) {
+    fail(`Couldn't read ${path}: ${e instanceof Error ? e.message : String(e)}`);
+  }
+  if (!Array.isArray(data) || data.length === 0) fail(`${path} must be a non-empty JSON array of drafts.`);
+  const drafts = data.map((raw) => (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>);
+
+  const seen = new Set<string>();
+  let invalid = 0;
+  drafts.forEach((d, i) => {
+    const problems = draftProblems(d, seen);
+    if (typeof d.id === "string") seen.add(d.id);
+    if (problems.length) {
+      invalid++;
+      console.error(`✗ ${typeof d.id === "string" && d.id ? d.id : `#${i}`}: ${problems.join(", ")}`);
+    }
+  });
+  if (invalid) fail(`${basename(path)}: ${invalid} invalid draft(s). Nothing was written.`);
+  console.log(`${basename(path)}: ${drafts.length} valid draft(s)${dry ? " (dry run)" : ""}`);
+  if (dry) return;
+
+  const supabase = getSupabase();
+  let failed = 0;
+  for (const d of drafts) {
+    const { error } = await supabase.from("questions").upsert(
+      {
+        notion_id: `file:${d.id}`,
+        pool: "practice",
+        discipline: d.discipline,
+        tier: d.tier,
+        topic: d.topic,
+        subtopic: d.subtopic,
+        prompt: d.prompt,
+        choices: d.choices,
+        answer: String((d.answer as number) + 1),
+        solution: d.solution,
+        active: false,
+        updated_at: new Date().toISOString(),
+      },
+      { onConflict: "notion_id" },
+    );
+    if (error) {
+      failed++;
+      console.error(`✗ ${d.id}: database error: ${error.message}`);
+    }
+  }
+  if (failed) fail(`${failed} draft(s) failed to save.`);
+  console.log(`Saved ${drafts.length} inactive draft(s).`);
+}
+
 async function main() {
+  const file = parseFileArg();
+  if (file !== undefined) {
+    await importFile(file);
+    return;
+  }
+  // Same env checks, in the same order, as before the client went lazy.
+  env("NOTION_TOKEN");
+  getSupabase();
   const banks = BANKS.filter((b) => !bankArg || b.pool === bankArg);
   if (!banks.length) {
     console.error(`Unknown --bank "${bankArg}". Use ranked or practice.`);
