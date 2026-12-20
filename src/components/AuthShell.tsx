@@ -36,7 +36,7 @@ export default function AuthShell({ children, aside }: { children: ReactNode; as
             aria-hidden="true"
             className="pointer-events-none absolute top-1/2 left-1/2 -z-10 size-[720px] -translate-x-1/2 -translate-y-1/2 bg-[radial-gradient(closest-side,rgba(11,11,13,0.6),rgba(11,11,13,0))]"
           />
-          <div className="rounded-(--radius-md) border border-[#2c2c33] bg-[rgba(15,15,18,0.82)] p-6 shadow-(--lift) backdrop-blur-sm md:p-7">
+          <div className="rounded-(--r-md) border border-hairline bg-surface p-6 shadow-(--shadow-float) md:p-7">
             {children}
           </div>
         </div>
@@ -61,7 +61,7 @@ export function Steps({ total, done, label }: { total: number; done: number; lab
   return (
     <div role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={total} aria-valuenow={done} className="flex gap-1.5">
       {Array.from({ length: total }, (_, i) => (
-        <span key={i} className={`h-[3px] flex-1 rounded-full ${i < done ? "bg-text" : "bg-[#2c2c33]"}`} />
+        <span key={i} className={`h-[3px] flex-1 ${i < done ? "bg-ink" : "bg-hairline"}`} />
       ))}
     </div>
   );
