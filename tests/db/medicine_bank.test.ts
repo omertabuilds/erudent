@@ -13,6 +13,7 @@ type Draft = {
   choices: string[];
   answer: number;
   active: boolean;
+  verified?: unknown;
 };
 
 const BANK = join(resolve(__dirname, "../.."), "supabase/questions/medicine-practice-v0.json");
@@ -39,6 +40,19 @@ describe("medicine practice bank file", () => {
 
   test("every (section, topic, subtopic) is in the MCAT tree", () => {
     for (const q of bank) expect(isValidSubtopicId(q.section, q.topic, q.subtopic), q.id).toBe(true);
+  });
+
+  test("every draft has a verified marker that is a real YYYY-MM-DD date", () => {
+    const isIsoDate = (v: unknown) => {
+      if (typeof v !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(v)) return false;
+      const d = new Date(`${v}T00:00:00Z`);
+      return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === v;
+    };
+    expect(isIsoDate(undefined)).toBe(false);
+    expect(isIsoDate("")).toBe(false);
+    expect(isIsoDate(20261220)).toBe(false);
+    expect(isIsoDate("2026-02-30")).toBe(false);
+    for (const q of bank) expect(isIsoDate(q.verified), q.id).toBe(true);
   });
 
   test("isValidSubtopicId rejects an unknown subtopic id", () => {

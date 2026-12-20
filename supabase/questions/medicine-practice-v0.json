@@ -10,6 +10,7 @@
     "choices": ["Aspartate", "Lysine", "Serine", "Valine"],
     "answer": 1,
     "solution": "Lysine's side-chain amine has a pKa near 10.5, so it is protonated and positively charged at pH 7.4.",
+    "verified": "2026-12-20",
     "active": false
   },
   {
@@ -23,6 +24,7 @@
     "choices": ["Km increases, Vmax unchanged", "Km unchanged, Vmax decreases", "Both decrease", "Km decreases, Vmax increases"],
     "answer": 0,
     "solution": "Competitive inhibitors compete with substrate for the active site; enough substrate overcomes them, so Vmax is unchanged while apparent Km rises.",
+    "verified": "2026-12-20",
     "active": false
   },
   {
@@ -36,6 +38,7 @@
     "choices": ["Equal to Vmax", "One quarter of Vmax", "Zero", "Half of Vmax"],
     "answer": 3,
     "solution": "By definition, v = Vmax/2 when [S] = Km.",
+    "verified": "2026-12-20",
     "active": false
   },
   {
@@ -49,6 +52,7 @@
     "choices": ["1", "2", "4", "36", "38"],
     "answer": 1,
     "solution": "Glycolysis makes 4 ATP but spends 2 in the preparatory phase, for a net of 2 ATP.",
+    "verified": "2026-12-20",
     "active": false
   },
   {
@@ -62,6 +66,7 @@
     "choices": ["The reaction is fast", "The reaction is spontaneous in the forward direction", "The reaction is endothermic", "The reaction requires an enzyme to proceed at all"],
     "answer": 1,
     "solution": "A negative ΔG means the forward reaction is thermodynamically favorable; it says nothing about rate.",
+    "verified": "2026-12-20",
     "active": false
   },
   {
@@ -75,6 +80,7 @@
     "choices": ["The leading strand", "The template strand only", "The lagging strand", "mRNA"],
     "answer": 2,
     "solution": "The lagging strand is synthesized discontinuously, away from the replication fork, as short Okazaki fragments.",
+    "verified": "2026-12-20",
     "active": false
   },
   {
@@ -88,6 +94,7 @@
     "choices": ["UAA", "UGA", "GUG", "AUG"],
     "answer": 3,
     "solution": "AUG codes for methionine and is the standard initiation codon.",
+    "verified": "2026-12-20",
     "active": false
   },
   {
@@ -101,6 +108,7 @@
     "choices": ["The ribosome", "The spliceosome", "RNA polymerase II", "The proteasome"],
     "answer": 1,
     "solution": "The spliceosome, built from snRNPs, excises introns and joins exons.",
+    "verified": "2026-12-20",
     "active": false
   },
   {
@@ -114,6 +122,7 @@
     "choices": ["Repressed, because the repressor binds the operator", "Off, because cAMP levels are low", "Strongly transcribed, because the repressor is released and CAP–cAMP is bound", "Transcribed only at a basal level, because CAP cannot bind"],
     "answer": 2,
     "solution": "Allolactose releases the repressor, and low glucose raises cAMP so CAP–cAMP activates transcription strongly.",
+    "verified": "2026-12-20",
     "active": false
   },
   {
@@ -127,6 +136,7 @@
     "choices": ["It reduces fluidity by restricting phospholipid movement", "It makes the membrane permeable to ions", "It converts the bilayer into a monolayer", "It catalyzes phospholipid flipping"],
     "answer": 0,
     "solution": "At physiological temperatures cholesterol restrains fatty acid tails and lowers fluidity; at low temperatures it prevents tight packing.",
+    "verified": "2026-12-20",
     "active": false
   },
   {
@@ -136,10 +146,11 @@
     "topic": "cell-biology",
     "subtopic": "organelles",
     "tier": 2,
-    "prompt": "A protein destined for secretion is first translated by ribosomes attached to which organelle?",
+    "prompt": "Translation of a protein destined for secretion begins on a free ribosome. To which organelle is that ribosome directed to finish synthesis?",
     "choices": ["Smooth endoplasmic reticulum", "Mitochondrion", "Lysosome", "Rough endoplasmic reticulum", "Peroxisome"],
     "answer": 3,
-    "solution": "Secreted proteins carry a signal sequence that directs their ribosomes to the rough ER.",
+    "solution": "The N-terminal signal sequence is bound by the signal recognition particle, which docks the ribosome on the rough ER; synthesis continues into the ER lumen.",
+    "verified": "2026-12-20",
     "active": false
   },
   {
@@ -153,6 +164,7 @@
     "choices": ["1/4", "1/8", "3/16", "1/16"],
     "answer": 3,
     "solution": "P(aa) × P(bb) = 1/4 × 1/4 = 1/16.",
+    "verified": "2026-12-20",
     "active": false
   },
   {
@@ -166,6 +178,7 @@
     "choices": ["0.21", "0.42", "0.49", "0.30", "0.09"],
     "answer": 1,
     "solution": "q² = 0.09 gives q = 0.3 and p = 0.7, so 2pq = 2 × 0.7 × 0.3 = 0.42.",
+    "verified": "2026-12-20",
     "active": false
   },
   {
@@ -179,6 +192,7 @@
     "choices": ["Directional selection", "Gene flow", "A bottleneck effect", "Sexual selection"],
     "answer": 2,
     "solution": "A sharp, random reduction in population size that reduces diversity is a bottleneck, a form of genetic drift.",
+    "verified": "2026-12-20",
     "active": false
   },
   {
@@ -192,6 +206,7 @@
     "choices": ["Influx of Na+ through voltage-gated channels", "Efflux of K+ through voltage-gated channels", "Activity of the Na+/K+ ATPase", "Influx of Cl- through ligand-gated channels"],
     "answer": 0,
     "solution": "Voltage-gated sodium channels open and Na+ rushes in, driving the membrane potential toward positive values.",
+    "verified": "2026-12-20",
     "active": false
   },
   {
@@ -205,6 +220,7 @@
     "choices": ["Binding a cell-surface G protein-coupled receptor", "Opening a ligand-gated ion channel", "Activating a receptor tyrosine kinase", "Binding an intracellular receptor that regulates gene transcription"],
     "answer": 3,
     "solution": "Cortisol is a lipid-soluble steroid; it crosses the membrane and binds an intracellular receptor that acts as a transcription factor.",
+    "verified": "2026-12-20",
     "active": false
   },
   {
@@ -218,6 +234,7 @@
     "choices": ["Right atrium", "Right ventricle", "Left atrium", "Left ventricle"],
     "answer": 2,
     "solution": "The pulmonary veins drain into the left atrium.",
+    "verified": "2026-12-20",
     "active": false
   },
   {
@@ -231,6 +248,7 @@
     "choices": ["Cytotoxic T cells", "Neutrophils", "Natural killer cells", "Plasma cells"],
     "answer": 3,
     "solution": "Activated B cells differentiate into plasma cells, which secrete antibodies.",
+    "verified": "2026-12-20",
     "active": false
   },
   {
@@ -244,6 +262,7 @@
     "choices": ["CD4+ helper T cells", "CD8+ cytotoxic T cells", "B cells via their B cell receptor", "Mast cells", "Eosinophils"],
     "answer": 1,
     "solution": "CD8 binds MHC class I, so cytotoxic T cells recognize peptides presented on it.",
+    "verified": "2026-12-20",
     "active": false
   },
   {
@@ -257,6 +276,7 @@
     "choices": ["Sodium", "Magnesium", "Chlorine", "Argon"],
     "answer": 3,
     "solution": "First ionization energy rises across a period; argon, a noble gas with a full valence shell, is highest in period 3.",
+    "verified": "2026-12-20",
     "active": false
   },
   {
@@ -270,6 +290,7 @@
     "choices": ["1", "3", "11", "7", "0.001"],
     "answer": 1,
     "solution": "HCl dissociates fully, so [H+] = 10^-3 M and pH = 3.",
+    "verified": "2026-12-20",
     "active": false
   },
   {
@@ -283,6 +304,7 @@
     "choices": ["3.8", "4.8", "5.8", "6.8"],
     "answer": 2,
     "solution": "Henderson–Hasselbalch: pH = pKa + log(10) = 4.8 + 1 = 5.8.",
+    "verified": "2026-12-20",
     "active": false
   },
   {
@@ -296,6 +318,7 @@
     "choices": ["At all temperatures", "At no temperature", "Only at low temperatures", "Only at sufficiently high temperatures"],
     "answer": 3,
     "solution": "ΔG = ΔH − TΔS becomes negative only when TΔS exceeds ΔH, i.e. at high temperature.",
+    "verified": "2026-12-20",
     "active": false
   },
   {
@@ -309,6 +332,7 @@
     "choices": ["E°cell < 0 and ΔG° > 0", "E°cell > 0 and ΔG° > 0", "E°cell > 0 and ΔG° < 0", "E°cell < 0 and ΔG° < 0"],
     "answer": 2,
     "solution": "ΔG° = −nFE°cell, so a positive cell potential gives a negative ΔG°.",
+    "verified": "2026-12-20",
     "active": false
   },
   {
@@ -322,6 +346,7 @@
     "choices": ["An aldehyde and a ketone", "A carboxylic acid and an alcohol", "An amide and water", "Two alcohols"],
     "answer": 1,
     "solution": "Saponification cleaves the ester into a carboxylate and an alcohol; acid workup protonates the carboxylate.",
+    "verified": "2026-12-20",
     "active": false
   },
   {
@@ -335,6 +360,7 @@
     "choices": ["Boiling point", "Molecular weight", "Direction in which they rotate plane-polarized light", "Solubility in water"],
     "answer": 2,
     "solution": "Enantiomers share physical properties in achiral settings but rotate plane-polarized light in opposite directions.",
+    "verified": "2026-12-20",
     "active": false
   },
   {
@@ -348,6 +374,7 @@
     "choices": ["A racemic mixture", "A meso compound", "An anomer", "A conformer"],
     "answer": 1,
     "solution": "A meso compound has stereocenters yet is superimposable on its mirror image due to internal symmetry.",
+    "verified": "2026-12-20",
     "active": false
   },
   {
@@ -361,6 +388,7 @@
     "choices": ["Simple distillation", "Gel filtration", "Centrifugation", "Recrystallization"],
     "answer": 0,
     "solution": "Simple distillation works well when boiling points differ by more than about 25 °C.",
+    "verified": "2026-12-20",
     "active": false
   },
   {
@@ -374,6 +402,7 @@
     "choices": ["In the ether layer, unchanged", "In the aqueous layer, as benzoate", "As a precipitate between the layers", "Evaporated with the ether"],
     "answer": 1,
     "solution": "Bicarbonate deprotonates the carboxylic acid; the ionic benzoate dissolves in water while neutral naphthalene stays in ether.",
+    "verified": "2026-12-20",
     "active": false
   },
   {
@@ -387,6 +416,7 @@
     "choices": ["15 m", "30 m", "90 m", "45 m"],
     "answer": 3,
     "solution": "d = ½gt² = ½ × 10 × 9 = 45 m.",
+    "verified": "2026-12-20",
     "active": false
   },
   {
@@ -400,6 +430,7 @@
     "choices": ["Half as large", "Unchanged", "Twice as large", "Four times as large"],
     "answer": 2,
     "solution": "Continuity: A1v1 = A2v2, so halving the area doubles the speed.",
+    "verified": "2026-12-20",
     "active": false
   },
   {
@@ -413,6 +444,7 @@
     "choices": ["400 kg/m³", "600 kg/m³", "1000 kg/m³", "1600 kg/m³", "1667 kg/m³"],
     "answer": 1,
     "solution": "For a floating object, the submerged fraction equals ρ_object/ρ_fluid, so ρ = 0.6 × 1000 = 600 kg/m³.",
+    "verified": "2026-12-20",
     "active": false
   },
   {
@@ -426,6 +458,7 @@
     "choices": ["2 A", "5 A", "0.5 A", "8.3 A"],
     "answer": 0,
     "solution": "R_total = 10 Ω, so I = V/R = 20/10 = 2 A.",
+    "verified": "2026-12-20",
     "active": false
   },
   {
@@ -439,6 +472,7 @@
     "choices": ["15 cm on the opposite side of the lens (real image)", "15 cm on the same side as the object (virtual image)", "7.5 cm on the opposite side of the lens", "30 cm on the opposite side of the lens"],
     "answer": 0,
     "solution": "1/f = 1/o + 1/i gives 1/i = 1/10 − 1/30 = 2/30, so i = +15 cm: a real image on the far side.",
+    "verified": "2026-12-20",
     "active": false
   },
   {
@@ -452,6 +486,7 @@
     "choices": ["β-1,4 glycosidic bonds", "α-1,4 glycosidic bonds", "Peptide bonds", "Phosphodiester bonds"],
     "answer": 1,
     "solution": "Amylose is a linear chain of α-1,4-linked glucose; cellulose uses β-1,4 links.",
+    "verified": "2026-12-20",
     "active": false
   },
   {
@@ -465,6 +500,7 @@
     "choices": ["Form covalent bonds between strands", "Contain ribose instead of deoxyribose", "Form three hydrogen bonds versus two for A–T pairs", "Are purine–purine pairs"],
     "answer": 2,
     "solution": "G–C pairs have three hydrogen bonds (and stronger stacking), making the duplex harder to separate.",
+    "verified": "2026-12-20",
     "active": false
   },
   {
@@ -478,6 +514,7 @@
     "choices": ["O–H stretch of an alcohol", "C=O stretch of a carbonyl", "C–H stretch of an alkane", "N–H stretch of an amine"],
     "answer": 1,
     "solution": "Carbonyl C=O stretches absorb strongly around 1700 cm⁻¹; O–H is a broad band near 3200–3500 cm⁻¹.",
+    "verified": "2026-12-20",
     "active": false
   },
   {
@@ -491,6 +528,7 @@
     "choices": ["5 g", "10 g", "40 g", "20 g"],
     "answer": 3,
     "solution": "Weber's law holds the just-noticeable difference as a constant proportion (5%), so 5% of 400 g = 20 g.",
+    "verified": "2026-12-20",
     "active": false
   },
   {
@@ -504,6 +542,7 @@
     "choices": ["Hit", "Miss", "False alarm", "Correct rejection"],
     "answer": 2,
     "solution": "A 'yes' response on a signal-absent trial is a false alarm.",
+    "verified": "2026-12-20",
     "active": false
   },
   {
@@ -517,6 +556,7 @@
     "choices": ["Rods", "Cones", "Ganglion cells", "Bipolar cells"],
     "answer": 0,
     "solution": "Rods are highly sensitive to low light; cones handle color and high-acuity vision in bright light.",
+    "verified": "2026-12-20",
     "active": false
   },
   {
@@ -530,6 +570,7 @@
     "choices": ["Divided attention failure", "The cocktail party effect", "Inattentional blindness", "Change blindness"],
     "answer": 1,
     "solution": "Personally relevant stimuli in an unattended channel can capture attention; this is the cocktail party effect.",
+    "verified": "2026-12-20",
     "active": false
   },
   {
@@ -543,6 +584,7 @@
     "choices": ["Positive punishment", "Negative punishment", "Positive reinforcement", "Negative reinforcement"],
     "answer": 3,
     "solution": "Removing an unpleasant stimulus to increase a behavior is negative reinforcement.",
+    "verified": "2026-12-20",
     "active": false
   },
   {
@@ -556,6 +598,7 @@
     "choices": ["Unconditioned stimulus", "Conditioned stimulus", "Unconditioned response", "Conditioned response"],
     "answer": 1,
     "solution": "The tone was neutral and acquired its effect through pairing, making it the conditioned stimulus.",
+    "verified": "2026-12-20",
     "active": false
   },
   {
@@ -569,6 +612,7 @@
     "choices": ["Retrograde amnesia", "Anterograde amnesia", "Source-monitoring error", "Proactive interference"],
     "answer": 1,
     "solution": "Inability to form new memories after the injury is anterograde amnesia.",
+    "verified": "2026-12-20",
     "active": false
   },
   {
@@ -578,10 +622,11 @@
     "topic": "cognition-learning",
     "subtopic": "language",
     "tier": 3,
-    "prompt": "A patient understands speech but produces slow, effortful, halting sentences. Damage to which area is most likely?",
+    "prompt": "A patient understands speech but speaks in slow, effortful, telegraphic sentences that leave out small grammatical words. Damage to which area is most likely?",
     "choices": ["Wernicke's area", "Broca's area", "Primary visual cortex", "Cerebellum"],
     "answer": 1,
     "solution": "Broca's area (left frontal lobe) supports speech production; damage causes nonfluent (expressive) aphasia.",
+    "verified": "2026-12-20",
     "active": false
   },
   {
@@ -595,6 +640,7 @@
     "choices": ["Cannon–Bard theory", "Schachter–Singer theory", "Drive-reduction theory", "James–Lange theory"],
     "answer": 3,
     "solution": "James–Lange holds that emotion follows awareness of physiological arousal.",
+    "verified": "2026-12-20",
     "active": false
   },
   {
@@ -608,6 +654,7 @@
     "choices": ["Internal locus of control", "External locus of control", "Fixed mindset", "Low self-efficacy"],
     "answer": 0,
     "solution": "Believing outcomes come from one's own actions reflects an internal locus of control.",
+    "verified": "2026-12-20",
     "active": false
   },
   {
@@ -621,6 +668,7 @@
     "choices": ["Flat affect", "Social withdrawal", "Auditory hallucinations", "Reduced speech output"],
     "answer": 2,
     "solution": "Positive symptoms add experiences not normally present, such as hallucinations and delusions; the others are negative symptoms.",
+    "verified": "2026-12-20",
     "active": false
   },
   {
@@ -634,6 +682,7 @@
     "choices": ["Formal curriculum", "Hidden curriculum", "Tracking system", "Credentialism"],
     "answer": 1,
     "solution": "The hidden curriculum is the norms and values taught implicitly by how schooling is organized.",
+    "verified": "2026-12-20",
     "active": false
   },
   {
@@ -647,6 +696,7 @@
     "choices": ["Birth rates fall while death rates stay high", "Both rates rise together", "Death rates fall while birth rates stay high", "Both rates fall at the same time"],
     "answer": 2,
     "solution": "Improved sanitation and medicine lower death rates first; birth rates decline later, producing rapid population growth in between.",
+    "verified": "2026-12-20",
     "active": false
   },
   {
@@ -660,6 +710,7 @@
     "choices": ["Intragenerational downward mobility", "Horizontal mobility", "Intergenerational upward mobility", "Social reproduction"],
     "answer": 2,
     "solution": "A change in class position compared with one's parents is intergenerational mobility; moving to a higher-status occupation is upward.",
+    "verified": "2026-12-20",
     "active": false
   },
   {
@@ -673,6 +724,7 @@
     "choices": ["Street trees are mainly valuable for their beauty", "Street trees should be funded as infrastructure because they deliver practical services", "Cities spend too much on roads and pipes", "Stormwater is the most serious urban problem"],
     "answer": 1,
     "solution": "Each detail supports the final claim that trees perform infrastructure functions and should be funded as such.",
+    "verified": "2026-12-20",
     "active": false
   },
   {
@@ -686,6 +738,7 @@
     "choices": ["State the author's thesis", "Offer evidence for the thesis", "Concede a point before arguing the opposite way", "Summarize a counterargument the author fully accepts as decisive"],
     "answer": 2,
     "solution": "\"Admittedly ... Still\" signals a concession that the author then turns against.",
+    "verified": "2026-12-20",
     "active": false
   },
   {
@@ -699,6 +752,7 @@
     "choices": ["Bloody", "Angry", "Exhausted", "Optimistic"],
     "answer": 3,
     "solution": "The context (\"despite\", \"good cheer\", planning ahead) points to hopefulness.",
+    "verified": "2026-12-20",
     "active": false
   },
   {
@@ -712,6 +766,7 @@
     "choices": ["Literacy rose just as fast during that decade in comparable towns without libraries", "Library visitors borrowed many books", "Some libraries also hosted lectures", "Literacy kept rising after the decade ended"],
     "answer": 0,
     "solution": "If towns without libraries improved equally, the libraries cannot explain the rise; the inference confuses sequence with cause.",
+    "verified": "2026-12-20",
     "active": false
   },
   {
@@ -725,6 +780,7 @@
     "choices": ["Enthusiastic", "Neutral", "Skeptical", "Confused"],
     "answer": 2,
     "solution": "\"Conveniently left undefined\" and the note about missing studies signal doubt.",
+    "verified": "2026-12-20",
     "active": false
   },
   {
@@ -738,6 +794,7 @@
     "choices": ["Teachers reported higher job satisfaction", "Attendance rose in schools that switched, while similar schools that did not switch saw no change", "Parents said they liked the longer weekend", "Bus fuel costs fell after the switch"],
     "answer": 1,
     "solution": "Only the attendance comparison with a control group bears directly on the claim about attendance.",
+    "verified": "2026-12-20",
     "active": false
   },
   {
@@ -751,6 +808,7 @@
     "choices": ["A manager posts a new dress code without discussion", "A city copies another city's parking rules word for word", "A judge interprets an old statute strictly", "Residents of a building draft their own quiet-hours policy together"],
     "answer": 3,
     "solution": "Only the residents' case has the rule-followers writing the rule.",
+    "verified": "2026-12-20",
     "active": false
   },
   {
@@ -764,6 +822,7 @@
     "choices": ["It weakens the argument", "It strengthens the argument", "It has no bearing on the argument", "It proves the museum should charge more"],
     "answer": 0,
     "solution": "Higher attendance from the same people undercuts the claim that free admission attracts new audiences.",
+    "verified": "2026-12-20",
     "active": false
   },
   {
@@ -777,6 +836,7 @@
     "choices": ["A sculptor carving a statue to a fixed design", "A gardener tending soil and light so plants grow in their own way", "An engineer following a blueprint exactly", "A referee enforcing the rules of a game"],
     "answer": 1,
     "solution": "The gardener shapes conditions while leaving the outcome to the growing thing, matching the passage's picture of teaching.",
+    "verified": "2026-12-20",
     "active": false
   }
 ]
