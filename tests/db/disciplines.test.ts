@@ -37,6 +37,7 @@ describe("disciplines", () => {
   test("math is active and medicine inactive", async () => {
     const r = await db.query<{ id: string; name: string; active: boolean }>(`select id, name, active from disciplines order by id`);
     expect(r.rows).toEqual([
+      { id: "code", name: "Code", active: false },
       { id: "math", name: "Math", active: true },
       { id: "medicine", name: "Medicine", active: false },
     ]);
