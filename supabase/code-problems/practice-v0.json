@@ -1,0 +1,265 @@
+[
+  {
+    "id": "flip-word-order",
+    "title": "Flip the word order",
+    "difficulty": "easy",
+    "statement": "Given a string s, return its words in reverse order joined by single spaces. Words are separated by any amount of whitespace; leading and trailing whitespace is ignored. An empty or all-whitespace string gives \"\".",
+    "function_name": "reverse_words",
+    "starter_code": "def reverse_words(s):\n    pass\n",
+    "reference_solution": "def reverse_words(s):\n    return \" \".join(s.split()[::-1])\n",
+    "tests": [
+      { "args": ["hello world"], "expected": "world hello" },
+      { "args": ["  a  b c "], "expected": "c b a" },
+      { "args": [""], "expected": "" },
+      { "args": ["single"], "expected": "single" },
+      { "args": ["one two three"], "expected": "three two one" }
+    ],
+    "active": false
+  },
+  {
+    "id": "vowel-tally",
+    "title": "Vowel tally",
+    "difficulty": "easy",
+    "statement": "Return how many characters of s are vowels (a, e, i, o, u), ignoring case. The letter y is not a vowel here.",
+    "function_name": "count_vowels",
+    "starter_code": "def count_vowels(s):\n    pass\n",
+    "reference_solution": "def count_vowels(s):\n    return sum(1 for c in s.lower() if c in \"aeiou\")\n",
+    "tests": [
+      { "args": ["Hello"], "expected": 2 },
+      { "args": [""], "expected": 0 },
+      { "args": ["rhythm"], "expected": 0 },
+      { "args": ["AEIOUaeiou"], "expected": 10 },
+      { "args": ["Programming Puzzles"], "expected": 5 }
+    ],
+    "active": false
+  },
+  {
+    "id": "runner-up-value",
+    "title": "Runner-up value",
+    "difficulty": "easy",
+    "statement": "Given a list of integers nums, return the second largest distinct value. If there are fewer than two distinct values, return None.",
+    "function_name": "second_largest",
+    "starter_code": "def second_largest(nums):\n    pass\n",
+    "reference_solution": "def second_largest(nums):\n    distinct = sorted(set(nums), reverse=True)\n    if len(distinct) < 2:\n        return None\n    return distinct[1]\n",
+    "tests": [
+      { "args": [[3, 1, 4, 1, 5]], "expected": 4 },
+      { "args": [[7, 7, 7]], "expected": null },
+      { "args": [[]], "expected": null },
+      { "args": [[-2, -5, -1]], "expected": -2 },
+      { "args": [[10, 9]], "expected": 9 }
+    ],
+    "active": false
+  },
+  {
+    "id": "squeeze-repeats",
+    "title": "Squeeze repeated letters",
+    "difficulty": "easy",
+    "statement": "Compress s by replacing each run of the same character with that character followed by the run length in decimal. For example \"aaabcc\" becomes \"a3b1c2\". The empty string stays empty.",
+    "function_name": "run_length_encode",
+    "starter_code": "def run_length_encode(s):\n    pass\n",
+    "reference_solution": "def run_length_encode(s):\n    out = []\n    i = 0\n    while i < len(s):\n        j = i\n        while j < len(s) and s[j] == s[i]:\n            j += 1\n        out.append(s[i] + str(j - i))\n        i = j\n    return \"\".join(out)\n",
+    "tests": [
+      { "args": ["aaabcc"], "expected": "a3b1c2" },
+      { "args": [""], "expected": "" },
+      { "args": ["x"], "expected": "x1" },
+      { "args": ["abab"], "expected": "a1b1a1b1" },
+      { "args": ["zzzzzzzzzz"], "expected": "z10" }
+    ],
+    "active": false
+  },
+  {
+    "id": "unpack-nested-lists",
+    "title": "Unpack nested lists",
+    "difficulty": "easy",
+    "statement": "Given a list whose items are either plain values or lists (nested to any depth), return a single flat list of all the plain values in left-to-right order.",
+    "function_name": "flatten",
+    "starter_code": "def flatten(items):\n    pass\n",
+    "reference_solution": "def flatten(items):\n    out = []\n    for x in items:\n        if isinstance(x, list):\n            out.extend(flatten(x))\n        else:\n            out.append(x)\n    return out\n",
+    "tests": [
+      { "args": [[1, [2, [3, [4]], 5]]], "expected": [1, 2, 3, 4, 5] },
+      { "args": [[]], "expected": [] },
+      { "args": [[[], [[]]]], "expected": [] },
+      { "args": [[1, 2, 3]], "expected": [1, 2, 3] },
+      { "args": [[[["a"]], "b"]], "expected": ["a", "b"] }
+    ],
+    "active": false
+  },
+  {
+    "id": "bracket-matcher",
+    "title": "Bracket matcher",
+    "difficulty": "medium",
+    "statement": "Return True if every bracket in s is properly matched and nested, using the pairs (), [] and {}. Characters other than brackets are ignored. An empty string is balanced.",
+    "function_name": "is_balanced",
+    "starter_code": "def is_balanced(s):\n    pass\n",
+    "reference_solution": "def is_balanced(s):\n    pairs = {\")\": \"(\", \"]\": \"[\", \"}\": \"{\"}\n    stack = []\n    for c in s:\n        if c in \"([{\":\n            stack.append(c)\n        elif c in pairs:\n            if not stack or stack.pop() != pairs[c]:\n                return False\n    return not stack\n",
+    "tests": [
+      { "args": ["([]{})"], "expected": true },
+      { "args": ["([)]"], "expected": false },
+      { "args": [""], "expected": true },
+      { "args": ["(("], "expected": false },
+      { "args": ["a(b)c]"], "expected": false },
+      { "args": ["{x[y(z)]}"], "expected": true }
+    ],
+    "active": false
+  },
+  {
+    "id": "letter-shuffle-groups",
+    "title": "Letter-shuffle groups",
+    "difficulty": "medium",
+    "statement": "Group the words that use exactly the same letters (same letters with the same counts, in any order). Keep duplicate words. Sort the words inside each group, then sort the groups by their first word, and return the list of groups.",
+    "function_name": "group_anagrams",
+    "starter_code": "def group_anagrams(words):\n    pass\n",
+    "reference_solution": "def group_anagrams(words):\n    groups = {}\n    for w in words:\n        groups.setdefault(\"\".join(sorted(w)), []).append(w)\n    return sorted(sorted(g) for g in groups.values())\n",
+    "tests": [
+      { "args": [["eat", "tea", "tan", "ate", "nat", "bat"]], "expected": [["ate", "eat", "tea"], ["bat"], ["nat", "tan"]] },
+      { "args": [[]], "expected": [] },
+      { "args": [["a"]], "expected": [["a"]] },
+      { "args": [["ab", "ba", "ab"]], "expected": [["ab", "ab", "ba"]] },
+      { "args": [["abc", "def"]], "expected": [["abc"], ["def"]] },
+      { "args": [["", ""]], "expected": [["", ""]] }
+    ],
+    "active": false
+  },
+  {
+    "id": "pair-to-target",
+    "title": "Pair that hits the target",
+    "difficulty": "medium",
+    "statement": "Given a list of integers nums and an integer target, find indexes i < j with nums[i] + nums[j] == target. Among all such pairs return the one with the smallest j, and for that j the smallest i, as the list [i, j]. Return None if no pair exists.",
+    "function_name": "two_sum",
+    "starter_code": "def two_sum(nums, target):\n    pass\n",
+    "reference_solution": "def two_sum(nums, target):\n    first = {}\n    for j, x in enumerate(nums):\n        if target - x in first:\n            return [first[target - x], j]\n        if x not in first:\n            first[x] = j\n    return None\n",
+    "tests": [
+      { "args": [[2, 7, 11, 15], 9], "expected": [0, 1] },
+      { "args": [[3, 2, 4], 6], "expected": [1, 2] },
+      { "args": [[3, 3], 6], "expected": [0, 1] },
+      { "args": [[1, 2, 3], 100], "expected": null },
+      { "args": [[], 0], "expected": null },
+      { "args": [[5, 1, 1, 5], 2], "expected": [1, 2] }
+    ],
+    "active": false
+  },
+  {
+    "id": "spiral-walk",
+    "title": "Spiral walk",
+    "difficulty": "medium",
+    "statement": "Given a rectangular matrix (a list of equal-length rows), return its values in clockwise spiral order, starting at the top-left corner and moving right first. An empty matrix gives [].",
+    "function_name": "spiral_order",
+    "starter_code": "def spiral_order(matrix):\n    pass\n",
+    "reference_solution": "def spiral_order(matrix):\n    result = []\n    top, bottom = 0, len(matrix) - 1\n    left, right = 0, (len(matrix[0]) - 1) if matrix else -1\n    while top <= bottom and left <= right:\n        for c in range(left, right + 1):\n            result.append(matrix[top][c])\n        top += 1\n        for r in range(top, bottom + 1):\n            result.append(matrix[r][right])\n        right -= 1\n        if top <= bottom:\n            for c in range(right, left - 1, -1):\n                result.append(matrix[bottom][c])\n            bottom -= 1\n        if left <= right:\n            for r in range(bottom, top - 1, -1):\n                result.append(matrix[r][left])\n            left += 1\n    return result\n",
+    "tests": [
+      { "args": [[[1, 2, 3], [4, 5, 6], [7, 8, 9]]], "expected": [1, 2, 3, 6, 9, 8, 7, 4, 5] },
+      { "args": [[[1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12]]], "expected": [1, 2, 3, 4, 8, 12, 11, 10, 9, 5, 6, 7] },
+      { "args": [[]], "expected": [] },
+      { "args": [[[1], [2], [3]]], "expected": [1, 2, 3] },
+      { "args": [[[1, 2, 3]]], "expected": [1, 2, 3] },
+      { "args": [[[5]]], "expected": [5] }
+    ],
+    "active": false
+  },
+  {
+    "id": "roman-numeral-value",
+    "title": "Roman numeral value",
+    "difficulty": "medium",
+    "statement": "Given a valid Roman numeral s using I, V, X, L, C, D and M (with subtractive forms such as IV and CM), return its integer value.",
+    "function_name": "roman_to_int",
+    "starter_code": "def roman_to_int(s):\n    pass\n",
+    "reference_solution": "def roman_to_int(s):\n    values = {\"I\": 1, \"V\": 5, \"X\": 10, \"L\": 50, \"C\": 100, \"D\": 500, \"M\": 1000}\n    total = 0\n    for i, c in enumerate(s):\n        v = values[c]\n        if i + 1 < len(s) and values[s[i + 1]] > v:\n            total -= v\n        else:\n            total += v\n    return total\n",
+    "tests": [
+      { "args": ["III"], "expected": 3 },
+      { "args": ["IV"], "expected": 4 },
+      { "args": ["IX"], "expected": 9 },
+      { "args": ["LVIII"], "expected": 58 },
+      { "args": ["MCMXCIV"], "expected": 1994 },
+      { "args": ["MMXXVI"], "expected": 2026 }
+    ],
+    "active": false
+  },
+  {
+    "id": "join-overlapping-ranges",
+    "title": "Join overlapping ranges",
+    "difficulty": "medium",
+    "statement": "Given a list of closed ranges [start, end] with start <= end, merge every set of ranges that overlap or touch (share an endpoint). Return the merged ranges as [start, end] lists sorted by start.",
+    "function_name": "merge_intervals",
+    "starter_code": "def merge_intervals(intervals):\n    pass\n",
+    "reference_solution": "def merge_intervals(intervals):\n    merged = []\n    for start, end in sorted(intervals):\n        if merged and start <= merged[-1][1]:\n            merged[-1][1] = max(merged[-1][1], end)\n        else:\n            merged.append([start, end])\n    return merged\n",
+    "tests": [
+      { "args": [[[1, 3], [2, 6], [8, 10], [15, 18]]], "expected": [[1, 6], [8, 10], [15, 18]] },
+      { "args": [[[1, 4], [4, 5]]], "expected": [[1, 5]] },
+      { "args": [[]], "expected": [] },
+      { "args": [[[5, 7], [1, 2]]], "expected": [[1, 2], [5, 7]] },
+      { "args": [[[1, 10], [2, 3], [4, 5]]], "expected": [[1, 10]] }
+    ],
+    "active": false
+  },
+  {
+    "id": "longest-fresh-stretch",
+    "title": "Longest fresh stretch",
+    "difficulty": "medium",
+    "statement": "Return the length of the longest contiguous substring of s in which no character appears twice. The empty string gives 0.",
+    "function_name": "longest_unique_substring",
+    "starter_code": "def longest_unique_substring(s):\n    pass\n",
+    "reference_solution": "def longest_unique_substring(s):\n    last = {}\n    start = 0\n    best = 0\n    for i, c in enumerate(s):\n        if c in last and last[c] >= start:\n            start = last[c] + 1\n        last[c] = i\n        best = max(best, i - start + 1)\n    return best\n",
+    "tests": [
+      { "args": ["abcabcbb"], "expected": 3 },
+      { "args": ["bbbbb"], "expected": 1 },
+      { "args": [""], "expected": 0 },
+      { "args": ["pwwkew"], "expected": 3 },
+      { "args": ["abba"], "expected": 2 },
+      { "args": ["dvdf"], "expected": 3 }
+    ],
+    "active": false
+  },
+  {
+    "id": "word-counter",
+    "title": "Word counter",
+    "difficulty": "medium",
+    "statement": "Lowercase text, then treat every maximal run of ASCII letters a-z as a word; anything else (digits, spaces, punctuation, apostrophes) separates words. Return a dict mapping each word to how many times it appears.",
+    "function_name": "word_frequency",
+    "starter_code": "def word_frequency(text):\n    pass\n",
+    "reference_solution": "def word_frequency(text):\n    counts = {}\n    word = \"\"\n    for c in text.lower() + \" \":\n        if \"a\" <= c <= \"z\":\n            word += c\n        elif word:\n            counts[word] = counts.get(word, 0) + 1\n            word = \"\"\n    return counts\n",
+    "tests": [
+      { "args": ["The cat and the hat."], "expected": { "the": 2, "cat": 1, "and": 1, "hat": 1 } },
+      { "args": [""], "expected": {} },
+      { "args": ["Don't stop"], "expected": { "don": 1, "t": 1, "stop": 1 } },
+      { "args": ["a1a2A"], "expected": { "a": 3 } },
+      { "args": ["!!!"], "expected": {} }
+    ],
+    "active": false
+  },
+  {
+    "id": "fewest-edits",
+    "title": "Fewest edits",
+    "difficulty": "hard",
+    "statement": "Return the smallest number of single-character edits (insert a character, delete a character, or replace a character) needed to turn string a into string b.",
+    "function_name": "edit_distance",
+    "starter_code": "def edit_distance(a, b):\n    pass\n",
+    "reference_solution": "def edit_distance(a, b):\n    prev = list(range(len(b) + 1))\n    for i in range(1, len(a) + 1):\n        cur = [i] + [0] * len(b)\n        for j in range(1, len(b) + 1):\n            if a[i - 1] == b[j - 1]:\n                cur[j] = prev[j - 1]\n            else:\n                cur[j] = 1 + min(prev[j], cur[j - 1], prev[j - 1])\n        prev = cur\n    return prev[len(b)]\n",
+    "tests": [
+      { "args": ["kitten", "sitting"], "expected": 3 },
+      { "args": ["", "abc"], "expected": 3 },
+      { "args": ["abc", ""], "expected": 3 },
+      { "args": ["same", "same"], "expected": 0 },
+      { "args": ["flaw", "lawn"], "expected": 2 },
+      { "args": ["intention", "execution"], "expected": 5 }
+    ],
+    "active": false
+  },
+  {
+    "id": "fewest-coins",
+    "title": "Fewest coins",
+    "difficulty": "hard",
+    "statement": "Given a list of positive coin values (each usable any number of times) and a non-negative amount, return the smallest number of coins that add up to exactly amount, or -1 if it can't be done. An amount of 0 needs 0 coins.",
+    "function_name": "min_coins",
+    "starter_code": "def min_coins(coins, amount):\n    pass\n",
+    "reference_solution": "def min_coins(coins, amount):\n    limit = amount + 1\n    best = [0] + [limit] * amount\n    for x in range(1, amount + 1):\n        for c in coins:\n            if c <= x and best[x - c] + 1 < best[x]:\n                best[x] = best[x - c] + 1\n    return best[amount] if best[amount] <= amount else -1\n",
+    "tests": [
+      { "args": [[1, 2, 5], 11], "expected": 3 },
+      { "args": [[2], 3], "expected": -1 },
+      { "args": [[1], 0], "expected": 0 },
+      { "args": [[3, 7], 14], "expected": 2 },
+      { "args": [[5, 10], 1], "expected": -1 },
+      { "args": [[1, 3, 4], 6], "expected": 2 }
+    ],
+    "active": false
+  }
+]
