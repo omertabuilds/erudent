@@ -145,12 +145,15 @@ describe("font and figures", () => {
 });
 
 describe("Archivo is loaded in layout.tsx", () => {
-  test("imports Archivo from next/font/google", () => {
-    expect(layout).toMatch(/import\s*\{[^}]*\bArchivo\b[^}]*\}\s*from\s*["']next\/font\/google["']/);
+  test("imports localFont from next/font/local", () => {
+    expect(layout).toMatch(/import\s+localFont\s+from\s*["']next\/font\/local["']/);
+    expect(layout).not.toMatch(/next\/font\/google/);
   });
 
   test("sets variable --font-archivo with weights 400, 600, 700 and 800", () => {
-    const call = /Archivo\(\s*\{([\s\S]*?)\}\s*\)/.exec(layout)?.[1] ?? "";
+    const start = layout.indexOf("localFont(");
+    const end = start === -1 ? -1 : layout.indexOf("\n});", start);
+    const call = start === -1 || end === -1 ? "" : layout.slice(start, end + 4);
     expect(call).toMatch(/variable\s*:\s*["']--font-archivo["']/);
     for (const w of ["400", "600", "700", "800"]) {
       expect(call, w).toMatch(new RegExp(`["']${w}["']`));
@@ -158,7 +161,7 @@ describe("Archivo is loaded in layout.tsx", () => {
   });
 
   test("puts the Archivo variable class on <html> or <body>", () => {
-    const name = /const\s+(\w+)\s*=\s*Archivo\(/.exec(layout)?.[1] ?? "__none__";
+    const name = /const\s+(\w+)\s*=\s*localFont\(/.exec(layout)?.[1] ?? "__none__";
     expect(layout).toMatch(new RegExp(`<(html|body)[^>]*className=\\{[^}]*\\b${name}\\.variable\\b`));
   });
 
