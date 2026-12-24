@@ -21,6 +21,7 @@ The file is a top-level array. Each item is one draft:
 | `answer`     | integer            | **0-based** index into `choices`. |
 | `solution`   | string             | Short explanation. |
 | `active`     | boolean            | Must be `false`. |
+| `verified` | string | ISO date (YYYY-MM-DD) of the last independent check. Required. |
 
 ## Usage
 
@@ -60,3 +61,14 @@ Each draft becomes one row in `public.questions`:
 - `subtopic` goes to `questions.subtopic`, and `topic` to `questions.topic`.
 - `answer` is stored **1-based** as text (`answer + 1`, so `0` becomes `"1"`), which is what the multiple-choice answer trigger expects. The JSON stays 0-based.
 - `section` is validated but not stored. It can be derived from the subtopic with `getTopicPath`.
+
+## Verification log
+
+On 2026-12-20 every draft was solved independently and compared with its `answer`, `choices` and `solution`. Survivors carry `"verified": "2026-12-20"`.
+
+Checked: 60 · Fixed: 2 · Dropped: 0
+
+| id | action | reason |
+| --- | ------ | ------ |
+| `bb-cell-organelle-rough-er` | fixed | Prompt said secreted proteins are "first translated" on ER-bound ribosomes; translation starts on free ribosomes, so the prompt and solution now describe SRP targeting to the rough ER. |
+| `ps-lang-broca` | fixed | "Slow, effortful, halting sentences" could also fit cerebellar dysarthria; prompt now describes telegraphic, agrammatic speech so only Broca's area fits. |
