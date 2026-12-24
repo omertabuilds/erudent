@@ -49,6 +49,7 @@ describe("disciplines", () => {
     expect(t.rows[0].t).not.toBeNull();
     const r = await db.query<{ id: string; active: boolean }>(`select id, active from disciplines order by id`);
     expect(r.rows).toEqual([
+      { id: "code", active: false },
       { id: "math", active: true },
       { id: "medicine", active: false },
     ]);
